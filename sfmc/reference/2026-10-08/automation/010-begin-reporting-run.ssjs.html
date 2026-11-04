@@ -1,0 +1,32 @@
+<script runat="server">
+var CONFIG = {
+    DASHBOARD_KEY: 'HERTZ_EMEA',
+    DEFINITION_VERSION: 'ui_v2',
+    RUN_DE: 'RPT_UI_Run'
+};
+function stop(message) { throw new Error(message); }
+var now = Platform.Function.Now();
+var existing = Platform.Function.LookupOrderedRows(
+    CONFIG.RUN_DE, 50, 'StartedAt DESC',
+    ['DashboardKey', 'Status'], [CONFIG.DASHBOARD_KEY, 'BUILDING']
+) || [];
+for (var i = 0; i < existing.length; i++) {
+    var updated = Platform.Function.UpdateData(
+        CONFIG.RUN_DE,
+        ['RunID', 'DashboardKey', 'Status'],
+        [existing[i].RunID, CONFIG.DASHBOARD_KEY, 'BUILDING'],
+        ['Status', 'CompletedAt', 'ErrorSummary'],
+        ['FAILED', now, 'Superseded by a new reporting run after an interrupted build.']
+    );
+    if (Number(updated) !== 1) {
+        stop('Could not close an existing BUILDING reporting run.');
+    }
+}
+var runID = Platform.Function.GUID();
+var inserted = Platform.Function.InsertData(
+    CONFIG.RUN_DE,
+    ['RunID', 'DashboardKey', 'Status', 'StartedAt', 'DefinitionVersion'],
+    [runID, CONFIG.DASHBOARD_KEY, 'BUILDING', now, CONFIG.DEFINITION_VERSION]
+);
+if (Number(inserted) !== 1) { stop('Could not create the new reporting run.'); }
+</script>

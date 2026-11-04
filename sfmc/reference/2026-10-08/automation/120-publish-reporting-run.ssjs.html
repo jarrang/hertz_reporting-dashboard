@@ -1,0 +1,152 @@
+<script runat="server">
+/* Lightweight release checks, then publish the BUILDING run as READY. */
+var CONFIG = {
+    DASHBOARD_KEY: 'HERTZ_EMEA',
+    DEFINITION_VERSION: 'ui_v2',
+    RUN_DE: 'RPT_UI_Run',
+    PERIOD_DE: 'RPT_UI_Period',
+    JOB_STAGE_DE: 'RPT_UI_JobStage',
+    EMAIL_DE: 'RPT_UI_EmailPeriod',
+    INSIGHT_DE: 'RPT_UI_EmailInsight',
+    MARKETS: ['ALL','BE','CZ','DE','ES','FR','GB','IT','LU','NL','NO','SE','SK'],
+    AUDIENCE_DE: 'RPT_UI_AudiencePeriod',
+    ACQUISITION_DE: 'RPT_UI_AcquisitionPeriod'
+};
+function stop(message) { throw new Error(message); }
+function failRun(runID, message) {
+    Platform.Function.UpdateData(
+        CONFIG.RUN_DE,
+        ['RunID', 'DashboardKey', 'Status'],
+        [runID, CONFIG.DASHBOARD_KEY, 'BUILDING'],
+        ['Status', 'CompletedAt', 'ErrorSummary'],
+        ['FAILED', Platform.Function.Now(), String(message).substring(0, 500)]
+    );
+    stop(message);
+}
+function hasRows(deName, runID) {
+    var rows = Platform.Function.LookupOrderedRows(deName, 1, 'RunID ASC', ['RunID'], [runID]) || [];
+    return rows.length === 1;
+}
+/* Validate complete insight output before exposing this run.
+   Three bounded period reads replace per-scope validation lookups. */
+function checkEmailInsights(runID) {
+    var periods = Platform.Function.LookupOrderedRows(
+        CONFIG.PERIOD_DE, 4, 'PeriodKey ASC',
+        ['RunID', 'Area'], [runID, 'EMAIL_BAU']
+    ) || [];
+    if (periods.length !== 3) { stop('Expected three email periods for insights.'); }
+    var audiences = ['ALL', 'MEMBER', 'NON_MEMBER'], stages = ['ALL', 'PNT', 'RM'];
+    var scopeCount = CONFIG.MARKETS.length * audiences.length * stages.length;
+    var metricFields = ['Sends','Delivered','Bounces','UniqueOpens','UniqueClicks','Unsubscribes','Complaints'];
+    var seenPeriods = {};
+    function integer(value) {
+        if (value === null || value === undefined || String(value) === '') { stop('Missing insight count.'); }
+        var n = Number(value);
+        if (!isFinite(n) || n < 0 || n > 9007199254740991 || Math.floor(n) !== n) { stop('Invalid insight count.'); }
+        return n;
+    }
+    for (var p = 0; p < periods.length; p++) {
+        var periodKey = String(periods[p].PeriodKey), periodType = String(periods[p].PeriodType);
+        if ((periodType !== 'MONTH' && periodType !== 'QUARTER' && periodType !== 'YTD') || seenPeriods[periodType]) { stop('Invalid insight periods.'); }
+        seenPeriods[periodType] = true;
+        var totals = Platform.Function.LookupOrderedRows(
+            CONFIG.EMAIL_DE, scopeCount + 1, 'ScopeKey ASC',
+            ['RunID','PeriodKey','RowKey','RowType'], [runID,periodKey,'TOTAL','TOTAL']
+        ) || [];
+        if (totals.length !== scopeCount) { stop('Incomplete email totals for insights: ' + periodKey); }
+        var totalByScope = {}, rowsByScope = {}, expectedScopes = {};
+        for (var m = 0; m < CONFIG.MARKETS.length; m++) {
+            for (var a = 0; a < audiences.length; a++) {
+                for (var st = 0; st < stages.length; st++) {
+                    expectedScopes['M='+CONFIG.MARKETS[m]+'|A='+audiences[a]+'|K=BAU|S='+stages[st]] = true;
+                }
+            }
+        }
+        for (var t = 0; t < totals.length; t++) {
+            var totalScope = String(totals[t].ScopeKey);
+            if (!expectedScopes[totalScope] || totalByScope[totalScope]) { stop('Invalid email scope for insights.'); }
+            totalByScope[totalScope] = totals[t]; rowsByScope[totalScope] = [];
+        }
+        var insights = Platform.Function.LookupOrderedRows(
+            CONFIG.INSIGHT_DE, scopeCount * 7 + 1, 'ScopeKey ASC, SortOrder ASC',
+            ['RunID','PeriodKey'], [runID,periodKey]
+        ) || [];
+        if (insights.length > scopeCount * 7) { stop('Insight row budget exceeded.'); }
+        for (var i = 0; i < insights.length; i++) {
+            var scope = String(insights[i].ScopeKey);
+            if (!totalByScope[scope]) { stop('Unexpected insight scope.'); }
+            rowsByScope[scope].push(insights[i]);
+        }
+        for (var key in totalByScope) {
+            if (!totalByScope.hasOwnProperty(key)) { continue; }
+            var expectedTop = Math.min(5, integer(totalByScope[key].CampaignCount)), rows = rowsByScope[key], jobIDs = {};
+            if (rows.length !== expectedTop + 2) { stop('Incomplete insight rows: ' + periodKey + ' / ' + key); }
+            for (var n = 0; n < rows.length; n++) {
+                var row = rows[n], sortOrder = integer(row.SortOrder);
+                if (n < expectedTop) {
+                    if (String(row.RowType) !== 'TOP_SEND' || String(row.RowKey) !== 'TOP:'+(n+1) || sortOrder !== n+1) { stop('Invalid prepared send rank.'); }
+                    var jobKey = 'J:' + integer(row.JobID);
+                    if (jobIDs[jobKey]) { stop('Duplicate ranked send.'); } jobIDs[jobKey] = true;
+                    if (row.SendDate === null || row.SendDate === undefined || !String(row.EmailName || '')) { stop('Missing ranked send details.'); }
+                } else {
+                    var stage = n === expectedTop ? 'PNT' : 'RM';
+                    if (String(row.RowType) !== 'STAGE' || String(row.RowKey) !== 'STAGE:'+stage || String(row.SendStage) !== stage || sortOrder !== (stage === 'PNT' ? 6 : 7)) { stop('Invalid prepared stage row.'); }
+                    var sourceKey = key.substring(0,key.lastIndexOf('|S=')+3) + stage;
+                    var sourceTotal = totalByScope[sourceKey];
+                    for (var f = 0; f < metricFields.length; f++) {
+                        var field = metricFields[f];
+                        if (integer(row[field]) !== integer(sourceTotal[field])) { stop('Prepared stage total mismatch: ' + field); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+var runs = Platform.Function.LookupOrderedRows(
+    CONFIG.RUN_DE, 2, 'StartedAt DESC',
+    ['DashboardKey', 'Status'], [CONFIG.DASHBOARD_KEY, 'BUILDING']
+) || [];
+if (runs.length !== 1) { stop('Expected exactly one BUILDING reporting run.'); }
+var run = runs[0];
+if (String(run.DefinitionVersion) !== CONFIG.DEFINITION_VERSION) {
+    failRun(run.RunID, 'Reporting definition version mismatch.');
+}
+if (!hasRows(CONFIG.PERIOD_DE, run.RunID)) {
+    failRun(run.RunID, 'No reporting periods were created.');
+}
+var bauJobs = Platform.Function.LookupOrderedRows(
+    CONFIG.JOB_STAGE_DE, 50, 'JobID ASC', ['SendKind'], ['BAU']
+) || [];
+var hasEligibleBauJob = false;
+for (var i = 0; i < bauJobs.length; i++) {
+    var hasSummary = String(bauJobs[i].HasSummary).toLowerCase();
+    if (hasSummary === 'true' || hasSummary === '1') {
+        hasEligibleBauJob = true;
+        break;
+    }
+}
+if (!hasEligibleBauJob) { failRun(run.RunID, 'No eligible BAU Hertz jobs were staged.'); }
+if (!hasRows(CONFIG.EMAIL_DE, run.RunID)) {
+    failRun(run.RunID, 'No email reporting rows were created.');
+}
+if (!hasRows(CONFIG.AUDIENCE_DE, run.RunID)) {
+    failRun(run.RunID, 'No audience reporting rows were created.');
+}
+if (!hasRows(CONFIG.ACQUISITION_DE, run.RunID)) {
+    failRun(run.RunID, 'No acquisition reporting rows were created.');
+}
+try {
+    checkEmailInsights(run.RunID);
+} catch (insightError) {
+    failRun(run.RunID, 'Email insights validation | ' + String(insightError));
+}
+var updated = Platform.Function.UpdateData(
+    CONFIG.RUN_DE,
+    ['RunID', 'DashboardKey', 'Status'],
+    [run.RunID, CONFIG.DASHBOARD_KEY, 'BUILDING'],
+    ['Status', 'CompletedAt', 'ErrorSummary'],
+    ['READY', Platform.Function.Now(), '']
+);
+if (Number(updated) !== 1) { stop('Could not publish the reporting run.'); }
+</script>

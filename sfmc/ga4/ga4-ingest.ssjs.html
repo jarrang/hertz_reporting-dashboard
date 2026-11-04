@@ -1,0 +1,511 @@
+<script runat="server">
+Platform.Load("Core", "1.1.1");
+
+var EXPECTED_TOKEN_HASH = "REPLACE_WITH_INGEST_TOKEN_SHA256";
+var TARGET_DE = "RPT_GA4_DailyCampaign_STAGE";
+var CONTROL_DE = "RPT_GA4_RunControl";
+var MAX_WINDOW_DAYS = 14;
+
+/* Calendar dates are handled as text, without server timezone conversion. */
+function monthLength(year, month) {
+    if (month === 2) {
+        return (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0))
+            ? 29 : 28;
+    }
+    return (month === 4 || month === 6 || month === 9 || month === 11)
+        ? 30 : 31;
+}
+
+function validDate(value) {
+    if (typeof value !== "string" || !/^[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}$/.test(value)) {
+        return false;
+    }
+    var year = Number(value.slice(0, 4));
+    var month = Number(value.slice(5, 7));
+    var day = Number(value.slice(8, 10));
+    return month >= 1 && month <= 12 && day >= 1 && day <= monthLength(year, month);
+}
+
+function nextDate(value) {
+    var year = Number(value.slice(0, 4));
+    var month = Number(value.slice(5, 7));
+    var day = Number(value.slice(8, 10)) + 1;
+    if (day > monthLength(year, month)) {
+        day = 1;
+        month++;
+        if (month > 12) {
+            month = 1;
+            year++;
+        }
+    }
+    return String(year) + "-" + ("0" + month).slice(-2) + "-" + ("0" + day).slice(-2);
+}
+
+function windowDates(start, end) {
+    if (!validDate(start) || !validDate(end) || start > end) return null;
+    var dates = [];
+    var date = start;
+    for (var i = 0; i < MAX_WINDOW_DAYS; i++) {
+        dates.push(date);
+        if (date === end) return dates;
+        date = nextDate(date);
+    }
+    return null;
+}
+
+function validExpectedDays(value, days) {
+    return (typeof value === "string" || typeof value === "number") &&
+        /^(0|[1-9][0-9]*)$/.test(String(value)) && Number(value) === days;
+}
+
+function savedWindowDates(run) {
+    var dates = windowDates(String(run.WindowStart), String(run.WindowEnd));
+    return dates && validExpectedDays(run.ExpectedDays, dates.length) ? dates : null;
+}
+
+function inWindow(value, run) {
+    return validDate(value) && value >= String(run.WindowStart) && value <= String(run.WindowEnd);
+}
+
+function sameHash(a, b) {
+    if (a.length !== 64 || b.length !== 64) return false;
+
+    var difference = 0;
+
+    for (var i = 0; i < 64; i++) {
+        difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+
+    return difference === 0;
+}
+
+function receiveOneRow() {
+    if (
+        String(Platform.Request.Method).toUpperCase() !== "POST" ||
+        !Platform.Request.IsSSL
+    ) {
+        return {ok: false, error: "access_denied"};
+    }
+
+    if (!/^[a-f0-9]{64}$/.test(EXPECTED_TOKEN_HASH)) {
+        return {ok: false, error: "receiver_not_configured"};
+    }
+
+    var token = String(
+        Platform.Request.GetRequestHeader("X-GA4-Token") || ""
+    );
+
+    if (!/^[A-Za-z0-9]{64}$/.test(token)) {
+        return {ok: false, error: "access_denied"};
+    }
+
+    Platform.Variable.SetValue("@ga4ReceiverToken", token);
+
+    var receivedHash = String(
+        Platform.Function.TreatAsContent(
+            "%%=SHA256(@ga4ReceiverToken,'UTF-8')=%%"
+        )
+    ).toLowerCase();
+
+    Platform.Variable.SetValue("@ga4ReceiverToken", "");
+
+    if (!sameHash(receivedHash, EXPECTED_TOKEN_HASH)) {
+        return {ok: false, error: "access_denied"};
+    }
+
+    var rawBody = Platform.Request.GetPostData("UTF-8");
+
+    if (!rawBody || String(rawBody).length > 12000) {
+        return {ok: false, error: "invalid_payload"};
+    }
+
+    var data;
+
+    try {
+        data = Platform.Function.ParseJSON(String(rawBody));
+    } catch (ignored) {
+        return {ok: false, error: "invalid_json"};
+    }
+
+    if (!data || Object.prototype.toString.call(data) !== "[object Object]") {
+        return {ok: false, error: "invalid_payload"};
+    }
+
+    if (data.Action === "BeginRun") {
+        var beginFields = {
+            Action: true,
+            BatchId: true,
+            WindowStart: true,
+            WindowEnd: true,
+            ExpectedDays: true
+        };
+
+        for (var beginField in data) {
+            if (!Object.prototype.hasOwnProperty.call(beginFields, beginField)) {
+                return {ok: false, error: "unexpected_field"};
+            }
+        }
+
+        if (
+            typeof data.BatchId !== "string" ||
+            !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+                .test(data.BatchId)
+        ) {
+            return {ok: false, error: "invalid_batch_id"};
+        }
+
+        var requestedDates = windowDates(data.WindowStart, data.WindowEnd);
+        if (!requestedDates || !validExpectedDays(data.ExpectedDays, requestedDates.length)) {
+            return {ok: false, error: "invalid_window"};
+        }
+
+        var controlDE = CONTROL_DE;
+
+        var existingRuns = Platform.Function.LookupRows(
+            controlDE,
+            ["BatchId"],
+            [data.BatchId]
+        );
+
+        if (existingRuns && existingRuns.length > 0) {
+            var existingRun = existingRuns[0];
+
+            if (
+                String(existingRun.WindowStart) !== data.WindowStart ||
+                String(existingRun.WindowEnd) !== data.WindowEnd ||
+                Number(existingRun.ExpectedDays) !== requestedDates.length
+            ) {
+                return {ok: false, error: "run_mismatch"};
+            }
+
+            return {
+                ok: true,
+                batchId: data.BatchId,
+                status: String(existingRun.Status),
+                expectedDays: requestedDates.length,
+                expectedRows: Number(existingRun.ExpectedRows)
+            };
+        }
+
+        var created = Platform.Function.UpsertData(
+            controlDE,
+            ["BatchId"],
+            [data.BatchId],
+            [
+                "WindowStart",
+                "WindowEnd",
+                "ExpectedDays",
+                "ExpectedRows",
+                "Status",
+                "StartedAt"
+            ],
+            [
+                data.WindowStart,
+                data.WindowEnd,
+                requestedDates.length,
+                0,
+                "Running",
+                Platform.Function.Now(false)
+            ]
+        );
+
+        if (Number(created) !== 1) {
+            return {ok: false, error: "write_not_confirmed"};
+        }
+
+        return {
+            ok: true,
+            batchId: data.BatchId,
+            status: "Running",
+            expectedDays: requestedDates.length,
+            expectedRows: 0
+        };
+    }
+
+    if (data.Action === "ResetDay" || data.Action === "CompleteRun") {
+        var actionFields = data.Action === "ResetDay"
+            ? {Action: true, BatchId: true, ReportDate: true}
+            : {Action: true, BatchId: true, DailyCounts: true};
+
+        for (var actionField in data) {
+            if (!Object.prototype.hasOwnProperty.call(actionFields, actionField)) {
+                return {ok: false, error: "unexpected_field"};
+            }
+        }
+
+        if (
+            typeof data.BatchId !== "string" ||
+            !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+                .test(data.BatchId)
+        ) {
+            return {ok: false, error: "invalid_batch_id"};
+        }
+
+        var controlName = CONTROL_DE;
+        var runs = Platform.Function.LookupRows(
+            controlName, ["BatchId"], [data.BatchId]
+        );
+
+        if (!runs || runs.length !== 1) {
+            return {ok: false, error: "run_not_found"};
+        }
+
+        var run = runs[0];
+        var runStatus = String(run.Status);
+
+        var runDates = savedWindowDates(run);
+        if (!runDates) {
+            return {ok: false, error: "run_mismatch"};
+        }
+
+        if (data.Action === "ResetDay") {
+            if (runStatus !== "Running") {
+                return {ok: false, error: "run_not_running"};
+            }
+
+            if (!inWindow(data.ReportDate, run)) {
+                return {ok: false, error: "invalid_report_date"};
+            }
+
+            var removed = Platform.Function.DeleteData(
+                TARGET_DE,
+                ["BatchId", "ReportDate"],
+                [data.BatchId, data.ReportDate]
+            );
+
+            return {
+                ok: true,
+                batchId: data.BatchId,
+                rowsDeleted: Number(removed)
+            };
+        }
+
+        if (runStatus !== "Running" && runStatus !== "Complete") {
+            return {ok: false, error: "run_not_running"};
+        }
+
+        if (!data.DailyCounts ||
+            Object.prototype.toString.call(data.DailyCounts) !== "[object Object]") {
+            return {ok: false, error: "invalid_daily_counts"};
+        }
+
+        var suppliedDays = 0;
+        for (var suppliedDate in data.DailyCounts) {
+            if (!Object.prototype.hasOwnProperty.call(data.DailyCounts, suppliedDate) ||
+                !inWindow(suppliedDate, run)) {
+                return {ok: false, error: "invalid_daily_counts"};
+            }
+            suppliedDays++;
+        }
+        if (suppliedDays !== runDates.length) {
+            return {ok: false, error: "invalid_daily_counts"};
+        }
+
+        var totalRows = 0;
+
+        for (var day = 0; day < runDates.length; day++) {
+            var date = runDates[day];
+            var expected = data.DailyCounts[date];
+
+            if (
+                typeof expected !== "number" ||
+                expected !== Math.floor(expected) ||
+                expected < 1
+            ) {
+                return {ok: false, error: "invalid_daily_counts"};
+            }
+
+            /* Do not treat LookupRows' 2,000-row cap as a complete count. */
+            if (expected >= 2000) {
+                return {ok: false, error: "validation_limit_reached"};
+            }
+
+            var staged = Platform.Function.LookupRows(
+                TARGET_DE,
+                ["BatchId", "ReportDate"],
+                [data.BatchId, date]
+            );
+
+            var actual = staged ? staged.length : 0;
+
+            if (actual !== expected) {
+                return {
+                    ok: false,
+                    error: "row_count_mismatch",
+                    reportDate: date,
+                    expectedRows: expected,
+                    actualRows: actual
+                };
+            }
+
+            totalRows += expected;
+        }
+
+        if (runStatus === "Complete") {
+            if (Number(run.ExpectedRows) !== totalRows) {
+                return {ok: false, error: "run_mismatch"};
+            }
+
+            return {
+                ok: true,
+                batchId: data.BatchId,
+                status: "Complete",
+                expectedRows: totalRows
+            };
+        }
+
+        var finished = Platform.Function.UpsertData(
+            controlName,
+            ["BatchId"],
+            [data.BatchId],
+            ["ExpectedRows", "Status", "CompletedAt", "ErrorMessage"],
+            [totalRows, "Complete", Platform.Function.Now(false), ""]
+        );
+
+        if (Number(finished) !== 1) {
+            return {ok: false, error: "write_not_confirmed"};
+        }
+
+        return {
+            ok: true,
+            batchId: data.BatchId,
+            status: "Complete",
+            expectedRows: totalRows
+        };
+    }
+
+    var fields = [
+        "BatchId",
+        "ReportDate",
+        "CampaignName",
+        "Sessions",
+        "EngagedSessions",
+        "Views",
+        "Transactions",
+        "PurchaseRevenue",
+        "AveragePurchaseRevenue",
+        "EcommercePurchases",
+        "KeyEvents"
+    ];
+
+    var allowed = {};
+    var i;
+
+    for (i = 0; i < fields.length; i++) {
+        allowed[fields[i]] = true;
+    }
+
+    for (var field in data) {
+        if (!Object.prototype.hasOwnProperty.call(allowed, field)) {
+            return {ok: false, error: "unexpected_field"};
+        }
+    }
+
+    for (i = 0; i < fields.length; i++) {
+        if (typeof data[fields[i]] !== "string") {
+            return {ok: false, error: "missing_or_invalid_field"};
+        }
+    }
+
+    if (
+        !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+            .test(data.BatchId)
+    ) {
+        return {ok: false, error: "invalid_batch_id"};
+    }
+
+    var rowRuns = Platform.Function.LookupRows(
+        CONTROL_DE, ["BatchId"], [data.BatchId]
+    );
+
+    if (!rowRuns || rowRuns.length !== 1) {
+        return {ok: false, error: "run_not_found"};
+    }
+    var rowRun = rowRuns[0];
+    if (String(rowRun.Status) !== "Running") {
+        return {ok: false, error: "run_not_running"};
+    }
+    if (!savedWindowDates(rowRun)) {
+        return {ok: false, error: "run_mismatch"};
+    }
+    if (!inWindow(data.ReportDate, rowRun)) {
+        return {ok: false, error: "invalid_report_date"};
+    }
+
+    if (
+        data.CampaignName.length > 300 ||
+        data.CampaignName.indexOf("H_EU") < 0 ||
+        /[\x00-\x1f\x7f]/.test(data.CampaignName) ||
+        /^\s|\s$/.test(data.CampaignName)
+    ) {
+        return {ok: false, error: "invalid_campaign"};
+    }
+
+    var counts = [
+        "Sessions",
+        "EngagedSessions",
+        "Views",
+        "Transactions",
+        "EcommercePurchases"
+    ];
+
+    for (i = 0; i < counts.length; i++) {
+        var count = data[counts[i]];
+
+        if (
+            !/^(0|[1-9][0-9]{0,9})$/.test(count) ||
+            Number(count) > 2147483647
+        ) {
+            return {ok: false, error: "invalid_count"};
+        }
+    }
+
+    var moneyPattern = /^-?(0|[1-9][0-9]{0,15})(\.[0-9]{1,2})?$/;
+
+    if (
+        !moneyPattern.test(data.PurchaseRevenue) ||
+        !moneyPattern.test(data.AveragePurchaseRevenue) ||
+        !/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,6})?$/.test(data.KeyEvents)
+    ) {
+        return {ok: false, error: "invalid_decimal"};
+    }
+
+    var updateFields = fields.slice(3);
+    var updateValues = [];
+
+    for (i = 0; i < updateFields.length; i++) {
+        updateValues.push(data[updateFields[i]]);
+    }
+
+    var affected = Platform.Function.UpsertData(
+        TARGET_DE,
+        ["BatchId", "ReportDate", "CampaignName"],
+        [data.BatchId, data.ReportDate, data.CampaignName],
+        updateFields,
+        updateValues
+    );
+
+    if (Number(affected) !== 1) {
+        return {ok: false, error: "write_not_confirmed"};
+    }
+
+    return {
+        ok: true,
+        batchId: data.BatchId,
+        rowsWritten: 1
+    };
+}
+
+var result;
+
+try {
+    Platform.Response.SetResponseHeader("Cache-Control", "no-store");
+    Platform.Response.SetResponseHeader("X-Content-Type-Options", "nosniff");
+
+    result = receiveOneRow();
+} catch (error) {
+    result = {ok: false, error: "receiver_error"};
+}
+
+Write(Stringify(result));
+</script>
