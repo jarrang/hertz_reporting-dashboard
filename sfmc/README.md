@@ -1,13 +1,15 @@
 # SFMC production source
 
-Reconciled 4 November 2026. Files in `cloudpages/` match the latest supplied SFMC exports byte for byte after replacing the gateway key. Each contains its own server reader, configuration, styles and browser code.
+New to the dashboard? Start with the [developer guide](GETTING_STARTED.md) for the workflow and SFMC folder locations.
+
+Each file in `cloudpages/` contains its own server reader, configuration, styles and browser code. See [December source updates](#december-source-updates) for the origin of the saved copies.
 
 ## Pages and prepared data
 
 | CloudPage | Gateway path | Page-specific data |
 |---|---|---|
 | `reporting-dashboard-index.html` | `/` | `RPT_UI_EmailPeriod`, `RPT_UI_EmailInsight` |
-| `reporting-dashboard-campaigns.html` | `/campaigns` | `RPT_UI_EmailPeriod`, `RPT_UI_Campaign` |
+| `reporting-dashboard-campaigns.html` | `/campaigns` | `RPT_UI_EmailPeriod`, `RPT_UI_Campaign`, `RPT_GA4_CampaignRankings` |
 | `reporting-dashboard-database.html` | `/database` | `RPT_UI_AudiencePeriod` |
 | `reporting-dashboard-audience-health.html` | `/audience-health` | `RPT_UI_AudiencePeriod`, `RPT_UI_AcquisitionPeriod` |
 
@@ -39,7 +41,7 @@ Current dashboard order:
 
 `005 → 010 → 020 → 030 → 040 → 050 → 060 → 065 → 070 → 080 → 090 → 100 → 110 → 120 → 130`
 
-`automation/` contains the November MVP `005` query plus the live `060`, `065` and `120` sources supplied by Rob on 4 November. See its [activity register](automation/README.md) for targets, actions and supplied external keys. Other activity files remain October references under `reference/2026-10-08/automation/`, not verified November exports.
+`automation/` contains reconciled copies of steps 005, 010, 020, 060, 065, 120 and 130. The [activity register](automation/README.md) lists their targets, actions and known external keys. The other eight steps are represented by dated October copies under `reference/2026-10-08/automation/` and remain to be compared with live source.
 
 Use the current `automation/` copies of 060, 065 and 120. The archived variants predate the GA4 contract. Current 060 aggregates GA4 by case-insensitive campaign name and selected period, withholding metrics for names shared by multiple eligible jobs. Its coverage status counts distinct GA4 dates across the period, not dates with traffic for each campaign. Current 065 adds five revenue slots per scope; current 120 validates those slots before publishing, matching the live Overview reader. The supplied 060's introductory September-only coverage note is historical commentary and is preserved verbatim; it does not describe current ingestion coverage.
 

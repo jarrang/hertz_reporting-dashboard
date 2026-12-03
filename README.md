@@ -6,6 +6,8 @@ The four production CloudPages and live activities **060, 065 and 120** were rec
 
 ## Where to start
 
+Start with [Getting started with Hertz reporting](sfmc/GETTING_STARTED.md) for the daily workflow, SFMC folder map and first troubleshooting checks.
+
 | Location | Contents | Status |
 |---|---|---|
 | [`sfmc/cloudpages/`](sfmc/cloudpages/) | Overview, Campaigns, Database and Audience Health | December Campaigns and three November exports, with placeholders |
@@ -16,12 +18,6 @@ The four production CloudPages and live activities **060, 065 and 120** were rec
 | [`docs/`](docs/) | Five-page static concept with generated sample figures | Earlier preview; does not represent the current live dashboard |
 
 Read [`sfmc/README.md`](sfmc/README.md) for the page/data mapping and deployment notes, and [`sfmc/REVIEW.md`](sfmc/REVIEW.md) for comparison findings and remaining source gaps.
-
-## Current workflow
-
-Apps Script refreshes the previous 14 complete GA4 property dates into staging. The first step of **Daily Dashboard Refresh**, `005-promote-ga4-data`, updates the live GA4 table from a validated complete batch. The remaining activities prepare and publish the `RPT_UI_*` tables. The dashboard reads one `READY` run through native SFMC lookups, behind the Cloudflare gateway.
-
-Latest supplied schedules use **Europe/London**: GA4 starts around 07:00, **RPT - Daily Warehouse Refresh** at 07:15, and **Daily Dashboard Refresh** at 08:45. GA4 report dates remain based on **America/New_York**. These schedules are account settings, not deployed by this repository.
 
 ## Maintaining the source
 
