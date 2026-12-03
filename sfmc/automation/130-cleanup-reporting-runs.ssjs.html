@@ -1,0 +1,154 @@
+<script runat="server">
+Platform.Load('Core', '1');
+/*
+Retain the latest three READY runs.
+Remove failed-run data after seven days and retain failure records for 30 days.
+Run only after 120-publish-reporting-run.
+*/
+var CONFIG = {
+    DASHBOARD_KEY: 'HERTZ_EMEA',
+    RUN_DE: 'RPT_UI_Run',
+    KEEP_READY: 3,
+    FAILED_DATA_DAYS: 7,
+    FAILED_LOG_DAYS: 30,
+    MAX_RUNS_PER_REFRESH: 3,
+    DATA_DES: [
+        'RPT_UI_EmailPeriod',
+        'RPT_UI_Campaign',
+        'RPT_UI_EmailInsight',
+        'RPT_UI_AudiencePeriod',
+        'RPT_UI_AcquisitionPeriod',
+        'RPT_UI_Period'
+    ]
+};
+function stop(message) { throw new Error(message); }
+function lookup(de, limit, order, names, values) {
+    return Platform.Function.LookupOrderedRows(de, limit, order, names, values) || [];
+}
+function ageDays(value) {
+    if (value === null || value === undefined || String(value) === '') {
+        stop('Missing completion date on a failed reporting run.');
+    }
+    Platform.Variable.SetValue('@hertzCleanupDate', value);
+    var expression = '%' + '%=DateDiff(@hertzCleanupDate, Now(), "D")=%' + '%';
+    var raw = String(Platform.Function.TreatAsContent(expression));
+    if (!/^-?[0-9]+$/.test(raw)) { stop('Could not calculate reporting run age.'); }
+    return Number(raw);
+}
+function purgeData(runID) {
+    var operation = 'Starting payload cleanup';
+    try {
+        for (var d = 0; d < CONFIG.DATA_DES.length; d++) {
+            var de = CONFIG.DATA_DES[d];
+            operation = 'DeleteData from ' + de + ' by RunID';
+            var rawDeleted = Platform.Function.DeleteData(
+                de, ['RunID'], [runID]
+            );
+            var deleted = Number(rawDeleted);
+            if (rawDeleted === null || rawDeleted === undefined ||
+                !isFinite(deleted) || deleted < 0) {
+                stop('Unexpected DeleteData result: ' + String(rawDeleted));
+            }
+            operation = 'Verify deletion from ' + de + ' by RunID';
+            if (lookup(de, 1, 'RunID ASC', ['RunID'], [runID]).length > 0) {
+                stop('Cleanup left rows in ' + de +
+                    '. DeleteData returned ' + String(rawDeleted) + '.');
+            }
+        }
+    } catch (error) {
+        var details = String(error);
+        try { details += ' | ' + Stringify(error); } catch (serialisationError) {}
+        var message = '130 cleanup | RunID=' + runID + ' | ' + operation + ' | ' + details;
+        try {
+            Platform.Function.UpdateData(
+                CONFIG.RUN_DE,
+                ['RunID', 'DashboardKey', 'Status'],
+                [runID, CONFIG.DASHBOARD_KEY, 'PURGING'],
+                ['ErrorSummary'], [message.substring(0, 4000)]
+            );
+        } catch (loggingError) {
+            message += ' | Could not save ErrorSummary: ' + String(loggingError);
+        }
+        stop(message);
+    }
+}
+function changeStatus(runID, oldStatus, newStatus) {
+    var changed = Platform.Function.UpdateData(
+        CONFIG.RUN_DE,
+        ['RunID', 'DashboardKey', 'Status'],
+        [runID, CONFIG.DASHBOARD_KEY, oldStatus],
+        ['Status'], [newStatus]
+    );
+    if (Number(changed) !== 1) { stop('Could not update cleanup status.'); }
+}
+function removeRun(runID, status) {
+    var eligible = lookup(
+        CONFIG.RUN_DE, 1, 'RunID ASC',
+        ['RunID', 'DashboardKey', 'Status'],
+        [runID, CONFIG.DASHBOARD_KEY, status]
+    );
+    if (eligible.length !== 1) {
+        stop('Reporting run is not eligible for control-record removal.');
+    }
+    var deleted = Platform.Function.DeleteData(
+        CONFIG.RUN_DE, ['RunID'], [runID]
+    );
+    if (Number(deleted) !== 1) {
+        stop('Could not remove reporting run record.');
+    }
+}
+
+var building = lookup(
+    CONFIG.RUN_DE, 1, 'StartedAt DESC',
+    ['DashboardKey', 'Status'], [CONFIG.DASHBOARD_KEY, 'BUILDING']
+);
+if (building.length > 0) { stop('Cleanup cannot run while a reporting run is BUILDING.'); }
+var latest = lookup(
+    CONFIG.RUN_DE, 1, 'StartedAt DESC, RunID DESC',
+    ['DashboardKey'], [CONFIG.DASHBOARD_KEY]
+);
+if (latest.length !== 1 || String(latest[0].Status) !== 'READY') {
+    stop('The latest reporting build has not been published successfully.');
+}
+var ready = lookup(
+    CONFIG.RUN_DE, CONFIG.KEEP_READY, 'CompletedAt DESC, RunID DESC',
+    ['DashboardKey', 'Status'], [CONFIG.DASHBOARD_KEY, 'READY']
+);
+var protectedIDs = {};
+for (var i = 0; i < ready.length; i++) {
+    protectedIDs['R:' + String(ready[i].RunID)] = true;
+}
+var runs = lookup(
+    CONFIG.RUN_DE, 2000, 'StartedAt ASC, RunID ASC',
+    ['DashboardKey'], [CONFIG.DASHBOARD_KEY]
+);
+if (runs.length >= 2000) { stop('Run history has reached the cleanup lookup limit.'); }
+var processed = 0;
+for (var j = 0; j < runs.length && processed < CONFIG.MAX_RUNS_PER_REFRESH; j++) {
+    var run = runs[j];
+    var runID = String(run.RunID);
+    var status = String(run.Status);
+    if (protectedIDs['R:' + runID] || runID === String(latest[0].RunID)) { continue; }
+    if (status === 'READY' || status === 'PURGING') {
+        if (status === 'READY') { changeStatus(runID, 'READY', 'PURGING'); }
+        purgeData(runID);
+        removeRun(runID, 'PURGING');
+        processed++;
+    } else if (status === 'FAILED') {
+        var age = ageDays(run.CompletedAt);
+        if (age >= CONFIG.FAILED_DATA_DAYS) {
+            purgeData(runID);
+            if (age >= CONFIG.FAILED_LOG_DAYS) {
+                removeRun(runID, 'FAILED');
+            } else {
+                changeStatus(runID, 'FAILED', 'FAILED_CLEAN');
+            }
+            processed++;
+        }
+    } else if (status === 'FAILED_CLEAN' && ageDays(run.CompletedAt) >= CONFIG.FAILED_LOG_DAYS) {
+        purgeData(runID);
+        removeRun(runID, 'FAILED_CLEAN');
+        processed++;
+    }
+}
+</script>

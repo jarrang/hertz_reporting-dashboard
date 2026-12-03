@@ -2,15 +2,16 @@
 
 Source for the SFMC reporting dashboard, its GA4 refresh and the earlier static preview.
 
-The four production CloudPages and live activities **060, 065 and 120** were reconciled with Rob's SFMC source on **4 November 2026**. The only intentional substitution in the CloudPages is the private gateway key. The October package supplies historical references for the remaining automation, Foundation and gateway components.
+The four production CloudPages and live activities **060, 065 and 120** were reconciled with Rob's SFMC source on **4 November 2026**. The December update adds Campaigns rankings and drill-down, GA4 ranking sources and the reporting monitor. Private values are represented by placeholders. Some remaining automation, Foundation and gateway components are still October references. See [current restore gaps](sfmc/README.md#december-source-updates).
 
 ## Where to start
 
 | Location | Contents | Status |
 |---|---|---|
-| [`sfmc/cloudpages/`](sfmc/cloudpages/) | Overview, Campaigns, Database and Audience Health | Latest supplied live exports, with a private-key placeholder |
-| [`sfmc/ga4/`](sfmc/ga4/) | Apps Script reader, controller, decimal helper and ingestion receiver | Completed November MVP source; credentials omitted |
-| [`sfmc/automation/`](sfmc/automation/) | GA4 promotion, campaign pages, email insights and publication | November MVP 005 plus live 060, 065 and 120 |
+| [`sfmc/cloudpages/`](sfmc/cloudpages/) | Overview, Campaigns, Database and Audience Health | December Campaigns and three November exports, with placeholders |
+| [`sfmc/ga4/`](sfmc/ga4/) | Apps Script reader, controller, decimal helper and ingestion receiver | GA4 ingest and rankings source, including the December reader and backfill |
+| [`sfmc/automation/`](sfmc/automation/) | GA4 promotion, campaign pages, email insights and publication | Current copies of 005, 010, 020, 060, 065, 120 and 130 |
+| [`sfmc/monitoring/`](sfmc/monitoring/) | Reporting Health Monitor and error log schema | December supplied script; live schedule and notification settings to verify |
 | [`sfmc/reference/2026-10-08/`](sfmc/reference/2026-10-08/) | Earlier automation, Foundation SQL, gateway Worker and detailed reference | Dated reference; contains superseded GA4-related steps |
 | [`docs/`](docs/) | Five-page static concept with generated sample figures | Earlier preview; does not represent the current live dashboard |
 

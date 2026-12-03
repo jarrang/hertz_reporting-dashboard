@@ -1,0 +1,192 @@
+<script runat="server">
+Platform.Load("Core", "1.1.1");
+
+var EXPECTED_TOKEN_HASH = "REPLACE_WITH_EXISTING_INGEST_TOKEN_HASH";
+var RANKINGS_DE = "RPT_GA4_CampaignRankings";
+
+function sameHash(a, b) {
+    if (a.length !== 64 || b.length !== 64) return false;
+    var difference = 0;
+    for (var i = 0; i < 64; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return difference === 0;
+}
+
+function isoDate(value) {
+    if (!value) return "";
+    Platform.Variable.SetValue("@ga4RankingsDate", value);
+    var expression = '%' + '%=FormatDate(@ga4RankingsDate,"yyyy-MM-dd","","en-US")=%' + '%';
+    var date = String(Platform.Function.TreatAsContent(expression));
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "";
+}
+
+function readyPeriods() {
+    var runs = Platform.Function.LookupOrderedRows(
+        "RPT_UI_Run", 1, "CompletedAt DESC, RunID DESC",
+        ["DashboardKey", "Status"], ["HERTZ_EMEA", "READY"]
+    ) || [];
+    if (runs.length !== 1 || String(runs[0].DefinitionVersion) !== "ui_v2") return null;
+
+    var periods = Platform.Function.LookupOrderedRows(
+        "RPT_UI_Period", 4, "PeriodType ASC",
+        ["RunID", "Area"], [runs[0].RunID, "EMAIL_BAU"]
+    ) || [];
+    if (periods.length !== 3) return null;
+
+    var result = [], seen = {};
+    for (var i = 0; i < periods.length; i++) {
+        var period = periods[i], type = String(period.PeriodType);
+        var start = isoDate(period.PeriodStart), end = isoDate(period.DataThrough);
+        if (!/^(MONTH|QUARTER|YTD)$/.test(type) || seen[type] ||
+            String(period.CoverageStatus) !== "COMPLETE" || !start || !end || start > end) return null;
+        seen[type] = true;
+        result.push({type: type, start: start, end: end});
+    }
+    return result;
+}
+
+function validRanking(rows, eu) {
+    if (Object.prototype.toString.call(rows) !== "[object Array]" || rows.length > 5) return false;
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (!row || typeof row.name !== "string" || !/\S/.test(row.name) ||
+            row.name.length > 300 || /[\x00-\x1f\x7f]/.test(row.name) ||
+            /^\(not set\)$/i.test(row.name) || (eu && !/_EU/i.test(row.name)) ||
+            typeof row.revenue !== "string" || !/^-?\d{1,16}\.\d{2}$/.test(row.revenue) ||
+            typeof row.transactions !== "number" || !isFinite(row.transactions) ||
+            row.transactions < 0 || row.transactions > 9007199254740991 ||
+            Math.floor(row.transactions) !== row.transactions) return false;
+        if (typeof row.detailKeys !== "undefined") {
+            if (Object.prototype.toString.call(row.detailKeys) !== "[object Array]" ||
+                !row.detailKeys.length || row.detailKeys.length > 4) return false;
+            for (var j = 0; j < row.detailKeys.length; j++) {
+                if (typeof row.detailKeys[j] !== "string" ||
+                    !/^D\|[A-Za-z0-9_-]{32}\|[0-3]$/.test(row.detailKeys[j])) return false;
+            }
+        }
+    }
+    return true;
+}
+
+function validDetailChunk(value, allowEmpty) {
+    if (typeof value !== "string" || value.length > 3900 ||
+        (!allowEmpty && value.length === 0)) return false;
+    var punctuation = "[],.-" + String.fromCharCode(34);
+    for (var i = 0; i < value.length; i++) {
+        var code = value.charCodeAt(i);
+        if ((code < 48 || code > 57) && punctuation.indexOf(value.charAt(i)) < 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function saveRankingDetails(details, periods) {
+    if (Object.prototype.toString.call(details) !== "[object Array]" ||
+        !details.length || details.length > 16) return {ok: false, error: "invalid_payload"};
+    var seen = {};
+    for (var i = 0; i < details.length; i++) {
+        var detail = details[i], matched = false;
+        if (!detail || typeof detail.key !== "string" ||
+            !/^D\|[A-Za-z0-9_-]{32}\|[0-3]$/.test(detail.key) || seen[detail.key] ||
+            !validDetailChunk(detail.left, false) || !validDetailChunk(detail.right, true)) {
+            return {ok: false, error: "invalid_payload"};
+        }
+        for (var j = 0; j < periods.length; j++) {
+            if (detail.type === periods[j].type && detail.start === periods[j].start &&
+                detail.end === periods[j].end) matched = true;
+        }
+        if (!matched) return {ok: false, error: "periods_changed"};
+        seen[detail.key] = true;
+    }
+    for (var k = 0; k < details.length; k++) {
+        var row = details[k];
+        var updated = Platform.Function.UpsertData(RANKINGS_DE, ["SnapshotKey"], [row.key],
+            ["EUJson", "AllJson"], [row.left, row.right || " "]);
+        if (Number(updated) !== 1) return {ok: false, error: "write_not_confirmed"};
+    }
+    return {ok: true, written: details.length};
+}
+
+function receiveRankings() {
+    if (String(Platform.Request.Method).toUpperCase() !== "POST" || !Platform.Request.IsSSL) {
+        return {ok: false, error: "access_denied"};
+    }
+    if (!/^[a-f0-9]{64}$/.test(EXPECTED_TOKEN_HASH)) return {ok: false, error: "receiver_not_configured"};
+
+    var token = String(Platform.Request.GetRequestHeader("X-GA4-Token") || "");
+    if (!/^[A-Za-z0-9]{64}$/.test(token)) return {ok: false, error: "access_denied"};
+    Platform.Variable.SetValue("@ga4RankingsToken", token);
+    var expression = '%' + "%=SHA256(@ga4RankingsToken,'UTF-8')=%" + '%';
+    var hash = String(Platform.Function.TreatAsContent(expression)).toLowerCase();
+    Platform.Variable.SetValue("@ga4RankingsToken", "");
+    if (!sameHash(hash, EXPECTED_TOKEN_HASH)) return {ok: false, error: "access_denied"};
+
+    var raw = String(Platform.Request.GetPostData("UTF-8") || "");
+    if (!raw || raw.length > 24000) return {ok: false, error: "invalid_payload"};
+    var data;
+    try { data = Platform.Function.ParseJSON(raw); }
+    catch (error) { return {ok: false, error: "invalid_payload"}; }
+    if (!data || (data.action !== "periods" && data.action !== "save" && data.action !== "saveScopes" && data.action !== "saveDetails")) {
+        return {ok: false, error: "invalid_payload"};
+    }
+
+    var periods = readyPeriods();
+    if (!periods) return {ok: false, error: "periods_unavailable"};
+    if (data.action === "periods") return {ok: true, periods: periods};
+    if (data.action === "saveDetails") return saveRankingDetails(data.details, periods);
+    var scoped = data.action === "saveScopes";
+    if (Object.prototype.toString.call(data.snapshots) !== "[object Array]" ||
+        (scoped ? (!data.snapshots.length || data.snapshots.length > 16) :
+            data.snapshots.length !== periods.length)) return {ok: false, error: "invalid_payload"};
+
+    var writes = [], seen = {};
+    for (var i = 0; i < data.snapshots.length; i++) {
+        var snapshot = data.snapshots[i], period = null;
+        if (!snapshot || typeof snapshot !== "object") return {ok: false, error: "invalid_payload"};
+        for (var k = 0; k < periods.length; k++) {
+            if (periods[k].type === snapshot.type) period = periods[k];
+        }
+        if (!period || snapshot.start !== period.start || snapshot.end !== period.end) {
+            return {ok: false, error: "periods_changed"};
+        }
+        var key = period.type + "|" + period.start + "|" + period.end;
+        if (scoped) {
+            if (!/^(ALL|BE|CZ|DE|ES|FR|GB|IT|LU|NL|NO|SE|SK)$/.test(snapshot.market) ||
+                !/^[AMN]$/.test(snapshot.audience) || !/^[APR]$/.test(snapshot.stage)) {
+                return {ok: false, error: "invalid_payload"};
+            }
+            // Reuse the original key for the all-filters scope during rollout.
+            if (snapshot.market !== "ALL" || snapshot.audience !== "A" || snapshot.stage !== "A") {
+                key += "|" + snapshot.market + "|" + snapshot.audience + "|" + snapshot.stage;
+            }
+        }
+        if (seen[key] || !validRanking(snapshot.eu, true) || !validRanking(snapshot.all, false)) {
+            return {ok: false, error: "invalid_payload"};
+        }
+        seen[key] = true;
+        var eu = String(Stringify(snapshot.eu)), all = String(Stringify(snapshot.all));
+        if (key.length > 40 || eu.length > 4000 || all.length > 4000) {
+            return {ok: false, error: "invalid_payload"};
+        }
+        writes.push({key: key, eu: eu, all: all});
+    }
+
+    for (var j = 0; j < writes.length; j++) {
+        var write = writes[j];
+        var updated = Platform.Function.UpsertData(RANKINGS_DE, ["SnapshotKey"], [write.key],
+            ["EUJson", "AllJson"], [write.eu, write.all]);
+        if (Number(updated) !== 1) return {ok: false, error: "write_not_confirmed"};
+    }
+    return {ok: true, written: writes.length};
+}
+
+var result;
+try {
+    Platform.Response.SetResponseHeader("Cache-Control", "no-store, private");
+    Platform.Response.SetResponseHeader("X-Content-Type-Options", "nosniff");
+    result = receiveRankings();
+} catch (error) {
+    result = {ok: false, error: "receiver_error"};
+}
+Write(Stringify(result));
+</script>
