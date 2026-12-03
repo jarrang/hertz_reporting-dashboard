@@ -16,3 +16,15 @@ RPT_Agg_AudienceAcquisition,rpt_agg_audience_acquisition,Properties screenshot,D
 RPT_Dim_Job,rpt_dim_job,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
 RPT_Agg_JobSummary,rpt_agg_jobsummary,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
 RPT_GA4_DailyCampaign,RPT_GA4_DailyCampaign,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Event_Sent,rpt_event_sent,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Event_Open,rpt_event_open,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Event_Click,rpt_event_click,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Event_Bounce,rpt_event_bounce,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Event_Unsub,rpt_event_unsub,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Event_Complaint,rpt_event_complaint,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Dim_JourneyMap,rpt_dim_journeymap,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Agg_LinkPerformance,rpt_agg_linkperformance,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Sub_Engagement,rpt_sub_engagement,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Snap_Database,rpt_snap_database,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Snap_Persona,rpt_snap_persona,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Alert_Log,rpt_alert_log,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
