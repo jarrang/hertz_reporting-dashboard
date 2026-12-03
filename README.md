@@ -15,7 +15,7 @@ Start with [Getting started with Hertz reporting](sfmc/GETTING_STARTED.md) for t
 | [`sfmc/automation/`](sfmc/automation/) | GA4 promotion, campaign pages, email insights and publication | Current copies of 005, 010, 020, 060, 065, 120 and 130 |
 | [`sfmc/foundation/`](sfmc/foundation/) | Daily Warehouse Refresh SQL and activity register | 19 supplied activities across 11 steps |
 | [`sfmc/schemas/`](sfmc/schemas/) | Data Extension properties and field definitions | December captures with gaps marked |
-| [`sfmc/monitoring/`](sfmc/monitoring/) | Reporting Health Monitor and error log schema | One-off schedule observed. Recurrence and notification delivery to verify. |
+| [`sfmc/monitoring/`](sfmc/monitoring/) | Reporting Health Monitor and error log schema | Daily schedule confirmed. Notification delivery to verify. |
 | [`sfmc/reference/2026-10-08/`](sfmc/reference/2026-10-08/) | Earlier automation, Foundation SQL, gateway Worker and detailed reference | Dated reference; contains superseded GA4-related steps |
 | [`docs/`](docs/) | Five-page static concept with generated sample figures | Earlier preview; does not represent the current live dashboard |
 

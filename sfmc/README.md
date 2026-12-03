@@ -59,4 +59,4 @@ For a page-only deployment, restore the gateway value in untracked copies, publi
 
 Campaigns has the latest confirmed rollout of scoped EU and All Emails rankings with daily drill-down. The other three CloudPage source files match their supplied exports after gateway-key normalisation. Their current production copies have not been re-exported. Keep the per-page provenance in `cloudpages/snapshot.json`.
 
-See [GA4 source and restore gaps](ga4/README.md) for the live GA4 reader and backfill source, the rankings publisher, cache and corrected receiver. See [Reporting Health Monitor](monitoring/README.md) for the separate monitoring automation and log schema. The monitoring code is the supplied version, with live activation still to verify.
+See [GA4 source and restore gaps](ga4/README.md) for the live GA4 reader and backfill source, the rankings publisher, cache and corrected receiver. See [Reporting Health Monitor](monitoring/README.md) for the separate monitoring automation and log schema. The monitor is active on a daily schedule. Its notification delivery still needs confirmation.

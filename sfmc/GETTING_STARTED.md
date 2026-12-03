@@ -12,7 +12,7 @@ SFMC prepares the data once a day. The CloudPages read those prepared results. C
 | 07:15 | **RPT - Daily Warehouse Refresh** | Prepares the SFMC reporting tables used by the dashboard, including email activity and stored and marketable audience snapshots. |
 | 08:45 | **Daily Dashboard Refresh** | Promotes a validated GA4 batch, registers Month, Quarter and YTD periods and builds the dashboard tables. Step 120 marks the run `READY` once the prepared output passes its checks. |
 | Around 10:30 | Apps Script `refreshGa4CampaignRankings` | Refreshes the recent dates in the **Daily GA4** Sheets cache. Publishes EU and All Emails rankings and their daily drill-down data through `ga4-campaign-rankings`. |
-| 11:37, once as captured | **Reporting Health Monitor** | Checks warehouse and dashboard freshness, the principal page inputs and GA4 delivery. See the [monitor notes](monitoring/README.md) for the live verification still needed. |
+| 11:37 | **Reporting Health Monitor** | Checks warehouse and dashboard freshness, the principal page inputs and GA4 delivery. See the [monitor notes](monitoring/README.md) for the schedule and notification test. |
 
 These are the supplied schedules. Check the live configuration before changing them. GA4 uses **America/New_York** to decide which reporting date an event belongs to. The schedules above are UK local time.
 
