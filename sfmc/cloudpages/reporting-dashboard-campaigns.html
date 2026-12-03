@@ -293,6 +293,86 @@ try {
     if (code !== 'ACCESS_REQUIRED' && code !== 'NO_READY_RUN' && code !== 'CONFIGURATION_REQUIRED') { code = 'REPORT_UNAVAILABLE'; }
     payload = {ok:false,error:code};
 }
+function addGa4RankingDetails(rows, period) {
+    var loaded = {};
+    function utcDate(value) {
+        var parts = String(value).split('-');
+        if (parts.length !== 3) return NaN;
+        return Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+    var lastDay = (utcDate(period.DataThrough) - utcDate(period.PeriodStart)) / 86400000;
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (!row || Object.prototype.toString.call(row.detailKeys) !== '[object Array]' ||
+            !row.detailKeys.length || row.detailKeys.length > 4) continue;
+        var cacheKey = row.detailKeys.join(',');
+        if (!Object.prototype.hasOwnProperty.call(loaded, cacheKey)) {
+            loaded[cacheKey] = null;
+            try {
+                var json = '';
+                for (var j = 0; j < row.detailKeys.length; j++) {
+                    var key = row.detailKeys[j];
+                    if (typeof key !== 'string' || !/^D\|[A-Za-z0-9_-]{32}\|[0-3]$/.test(key) ||
+                        key.slice(-1) !== String(j)) throw new Error('INVALID_DETAIL_KEY');
+                    var chunk = Platform.Function.LookupOrderedRows(
+                        'RPT_GA4_CampaignRankings', 1, 'SnapshotKey ASC', ['SnapshotKey'], [key]
+                    ) || [];
+                    if (chunk.length !== 1) throw new Error('DETAIL_UNAVAILABLE');
+                    json += String(chunk[0].EUJson || '') + String(chunk[0].AllJson || '').replace(/\s+$/, '');
+                }
+                var days = Platform.Function.ParseJSON(json);
+                if (Object.prototype.toString.call(days) !== '[object Array]' ||
+                    !isFinite(lastDay) || lastDay < 0 || lastDay > 365 ||
+                    days.length > lastDay + 1) throw new Error('INVALID_DETAIL_DAYS');
+                var previous = -1;
+                for (var k = 0; k < days.length; k++) {
+                    var day = days[k];
+                    if (Object.prototype.toString.call(day) !== '[object Array]' || day.length !== 3 ||
+                        typeof day[0] !== 'number' || Math.floor(day[0]) !== day[0] ||
+                        day[0] <= previous || day[0] > lastDay ||
+                        typeof day[1] !== 'string' || !/^-?\d{1,16}\.\d{2}$/.test(day[1]) ||
+                        typeof day[2] !== 'number' || !isFinite(day[2]) || day[2] < 0 ||
+                        day[2] > 9007199254740991 || Math.floor(day[2]) !== day[2]) {
+                        throw new Error('INVALID_DETAIL_ROW');
+                    }
+                    previous = day[0];
+                }
+                loaded[cacheKey] = days;
+            } catch (detailError) {
+                /* Keep the rankings available if a stored series is missing. */
+            }
+        }
+        row.days = loaded[cacheKey];
+        delete row.detailKeys;
+    }
+}
+
+if (payload.ok === true && payload.page === 'campaigns') {
+    try {
+        var rankingKey = payload.period.PeriodType + '|' + payload.period.PeriodStart + '|' + payload.period.DataThrough;
+        var market = payload.filters.market;
+        var audience = {ALL:'A', MEMBER:'M', NON_MEMBER:'N'}[payload.filters.audience];
+        var stage = {ALL:'A', PNT:'P', RM:'R'}[payload.filters.stage];
+        if (market !== 'ALL' || audience !== 'A' || stage !== 'A') {
+            rankingKey += '|' + market + '|' + audience + '|' + stage;
+        }
+        var rankingRows = Platform.Function.LookupOrderedRows(
+            'RPT_GA4_CampaignRankings', 1, 'SnapshotKey ASC', ['SnapshotKey'], [rankingKey]
+        ) || [];
+        if (rankingRows.length === 1) {
+            var euRanking = Platform.Function.ParseJSON(String(rankingRows[0].EUJson));
+            var allRanking = Platform.Function.ParseJSON(String(rankingRows[0].AllJson));
+            if (Object.prototype.toString.call(euRanking) === '[object Array]' &&
+                Object.prototype.toString.call(allRanking) === '[object Array]' &&
+                euRanking.length <= 5 && allRanking.length <= 5) {
+                payload.ga4CampaignRankings = {eu: euRanking, all: allRanking};
+                addGa4RankingDetails(euRanking.concat(allRanking), payload.period);
+            }
+        }
+    } catch (rankingError) {
+        /* The separate GA4 table must never prevent the BAU report from loading. */
+    }
+}
 payload.gatewayAuthorised = hertzGatewayAuthorised;
 var json = Platform.Function.Stringify(payload);
 json = json
@@ -430,6 +510,18 @@ dialog[open]{display:flex;flex-direction:column;overflow:hidden}
 <div class="filter-field"><label for="stage">Send stage</label><select id="stage"><option value="ALL">Initial + remail</option><option value="PNT">Initial send</option><option value="RM">Remail</option></select></div></div></div>
 <div class="scope-bar"><div><strong id="scope-title"></strong></div><span class="date-range" id="dates"></span></div>
 <div class="view-actions" style="margin-bottom:20px"><button type="button" class="text-button" id="definitions">Metric definitions</button><button type="button" class="text-button" id="reset">Reset filters</button></div>
+
+<section class="section" aria-labelledby="ga4-ranking-heading">
+<div class="section-header">
+<div><h2 id="ga4-ranking-heading">Top email campaigns by purchase revenue</h2>
+<p>Website purchases attributed to email campaigns in GA4.</p></div>
+<div class="segmented" role="group" aria-label="GA4 email campaign scope">
+<button type="button" id="ga4-ranking-eu" aria-pressed="true">EU Emails</button>
+<button type="button" id="ga4-ranking-all" aria-pressed="false">All Emails</button>
+</div></div>
+<p id="ga4-ranking-note" class="small muted" hidden>Includes Global Emails</p>
+<div class="panel" id="ga4-ranking-results" aria-live="polite"></div>
+</section>
 
 <section class="section" id="campaigns"><div id="campaigns-content"><div class="section-header"><div><h2>Campaigns</h2><p>BAU sends, with market, audience and initial/remail identification.</p></div><div class="table-tools"><span class="small muted">Newest first</span></div></div><div class="panel"><div id="campaign-table"></div><div class="table-footer"><span id="table-count" role="status">Hertz EMEA reporting</span><div class="pagination"><button type="button" id="prev" aria-label="Previous page">←</button><span id="page"></span><button type="button" id="next" aria-label="Next page">→</button></div></div></div></div></section>
 <footer class="footer"><span>Hertz EMEA reporting</span><span>Hertz · EMEA marketing intelligence</span></footer></div></main>
@@ -576,7 +668,75 @@ function campaignDetail(row){const t=rates(row),baseline=report.total?rates(repo
 function detail(index,source='campaigns'){const row=report[source]?.[index];if(!row)return;
  text('dialog-title','Campaign performance');html('dialog-body',campaignDetail(row));$('dialog').showModal();
 }
-function campaigns(){html('campaign-table',table(['Campaign / send date','Sent','Delivered','Open rate','Click rate','Click to open','Unsub. rate'],report.campaigns.map((r,i)=>{const t=rates(r);return `<tr><td><button type="button" class="campaign-name" data-detail="${i}">${escapeHTML(r.EmailName)}</button><div class="campaign-meta">${escapeHTML(fmt(r.SendDate))} · ${escapeHTML(MARKETS[r.MarketCode]||r.MarketCode)} · ${escapeHTML(AUDIENCES[r.AudienceType]||'Unclassified')} · ${escapeHTML(STAGES[r.SendStage]||'Unclassified')}</div></td><td>${num(t.sent)}</td><td>${num(t.delivered)}</td><td>${pct(t.openRate)}</td><td>${pct(t.ctr)}</td><td>${pct(t.ctor)}</td><td>${pct(t.unsubRate)}</td></tr>`;}),'Campaign performance'));
+const ga4RankingUsd = new Intl.NumberFormat('en-GB', {
+  style:'currency', currency:'USD', currencyDisplay:'code'
+});
+
+function openGa4RankingDetail(scope, index) {
+  const row = report.ga4CampaignRankings?.[scope]?.[index];
+  if (!row) return;
+  const periodStart = report.period.PeriodStart;
+  const periodEnd = report.period.DataThrough;
+  const startTime = Date.parse(periodStart + 'T00:00:00Z');
+  let daily = '<p class="ga4-message">Daily GA4 figures are currently unavailable for this campaign.</p>';
+  if (Array.isArray(row.days)) {
+    if (!row.days.length) {
+      daily = '<p class="ga4-message">GA4 recorded no purchase revenue or transactions in this period.</p>';
+    } else {
+      daily = table(['Date', 'Purchase revenue', 'Transactions'], row.days.map(([offset, revenue, transactions]) => {
+        const date = new Date(startTime + offset * 86400000).toISOString().slice(0, 10);
+        return `<tr><td>${escapeHTML(fmt(date))}</td><td>${escapeHTML(ga4RankingUsd.format(Number(revenue)))}</td><td>${escapeHTML(num(transactions))}</td></tr>`;
+      }), 'Daily GA4 purchase revenue and transactions') +
+        '<p class="small muted">Shows days with purchase revenue or transactions. Daily revenue is rounded for display.</p>';
+    }
+  }
+
+  text('dialog-title', 'GA4 campaign performance');
+  html('dialog-body',
+    `<p class="campaign-detail-name">${escapeHTML(row.name)}</p>` +
+    `<p class="insight-note">${escapeHTML(fmt(periodStart))} to ${escapeHTML(fmt(periodEnd))}</p>` +
+    `<div class="campaign-detail-kpis">${kpi('Purchase revenue', ga4RankingUsd.format(Number(row.revenue)), 'GA4 period total', '', true)}${kpi('Transactions', num(row.transactions), 'GA4 period total')}</div>` +
+    '<section class="campaign-ga4"><h3>Daily breakdown</h3>' + daily + '</section>');
+  $('dialog').showModal();
+}
+
+function renderGa4CampaignRankings(scope) {
+  const all = scope === 'all';
+  $('ga4-ranking-eu').setAttribute('aria-pressed', String(!all));
+  $('ga4-ranking-all').setAttribute('aria-pressed', String(all));
+  $('ga4-ranking-note').hidden = !all || report.filters.market !== 'ALL';
+  const rows = report.ga4CampaignRankings?.[scope];
+  if (!Array.isArray(rows)) {
+    html('ga4-ranking-results', '<p class="empty">GA4 rankings are unavailable for this period.</p>');
+    return;
+  }
+  if (!rows.length) {
+    html('ga4-ranking-results', '<p class="empty">No GA4 campaigns match these filters.</p>');
+    return;
+  }
+  html('ga4-ranking-results', table(['Session campaign','Purchase revenue','Transactions'],
+    rows.map((row, index) => `<tr><td><button type="button" class="campaign-name" data-ga4-scope="${scope}" data-ga4-index="${index}">${escapeHTML(row.name)}</button></td><td>${escapeHTML(ga4RankingUsd.format(Number(row.revenue)))}</td><td>${escapeHTML(num(row.transactions))}</td></tr>`),
+    all ? 'All email campaigns by purchase revenue' : 'EU email campaigns by purchase revenue'));
+}
+
+function initGa4CampaignRankings() {
+  const storageKey = 'hertz:campaigns:ga4-ranking-scope';
+  function selectScope(scope) {
+    try { sessionStorage.setItem(storageKey, scope); } catch (storageError) {}
+    renderGa4CampaignRankings(scope);
+  }
+  on('ga4-ranking-eu', 'click', () => selectScope('eu'));
+  on('ga4-ranking-all', 'click', () => selectScope('all'));
+  on('ga4-ranking-results', 'click', event => {
+    const button = event.target.closest('button[data-ga4-index]');
+    if (button) openGa4RankingDetail(button.dataset.ga4Scope, Number(button.dataset.ga4Index));
+  });
+  let scope = 'eu';
+  try { if (sessionStorage.getItem(storageKey) === 'all') scope = 'all'; } catch (storageError) {}
+  renderGa4CampaignRankings(scope);
+}
+
+function campaigns(){initGa4CampaignRankings();html('campaign-table',table(['Campaign / send date','Sent','Delivered','Open rate','Click rate','Click to open','Unsub. rate'],report.campaigns.map((r,i)=>{const t=rates(r);return `<tr><td><button type="button" class="campaign-name" data-detail="${i}">${escapeHTML(r.EmailName)}</button><div class="campaign-meta">${escapeHTML(fmt(r.SendDate))} · ${escapeHTML(MARKETS[r.MarketCode]||r.MarketCode)} · ${escapeHTML(AUDIENCES[r.AudienceType]||'Unclassified')} · ${escapeHTML(STAGES[r.SendStage]||'Unclassified')}</div></td><td>${num(t.sent)}</td><td>${num(t.delivered)}</td><td>${pct(t.openRate)}</td><td>${pct(t.ctr)}</td><td>${pct(t.ctor)}</td><td>${pct(t.unsubRate)}</td></tr>`;}),'Campaign performance'));
  pagination('campaign');$('export').disabled=!report.campaigns.length;on('campaign-table','click',e=>{const b=e.target.closest('[data-detail]');if(b)detail(Number(b.dataset.detail));});
 }
 function nonMarketable(r){return r.StoredCount===null||r.MarketableCount===null||r.MarketableCount>r.StoredCount?null:r.StoredCount-r.MarketableCount;}

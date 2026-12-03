@@ -1,0 +1,261 @@
+<script runat="server">
+Platform.Load("Core", "1.1.1");
+
+var testAlert = false;
+var issues = [];
+var dashboardRunID = "";
+var lastDataExtension = "";
+var maxAgeMinutes = 480;
+var emailScope = "M=ALL|A=ALL|K=BAU|S=ALL";
+var audienceScope = "M=ALL|A=ALL|T=ALL";
+var acquisitionScope = "M=ALL|A=ALL";
+
+function read(de, limit, order, fields, values) {
+    lastDataExtension = de;
+    return Platform.Function.LookupOrderedRows(de, limit, order, fields, values) || [];
+}
+
+function evaluate(expression) {
+    return String(Platform.Function.TreatAsContent("%" + "%=" + expression + "=%" + "%"));
+}
+
+function dateOnly(value) {
+    if (!value) return "";
+    Platform.Variable.SetValue("@monitorDate", value);
+    var result = evaluate('FormatDate(@monitorDate,"yyyy-MM-dd","","en-US")');
+    return /^\d{4}-\d{2}-\d{2}$/.test(result) ? result : "";
+}
+
+function minutesBetween(start, end) {
+    if (!start || !end) return NaN;
+    Platform.Variable.SetValue("@monitorStart", start);
+    Platform.Variable.SetValue("@monitorEnd", end);
+    var result = evaluate('DateDiff(@monitorStart,@monitorEnd,"MI")');
+    return /^-?\d+$/.test(result) ? Number(result) : NaN;
+}
+
+function fresh(value) {
+    var age = minutesBetween(value, Platform.Function.Now());
+    return age >= 0 && age <= maxAgeMinutes;
+}
+
+function count(value) {
+    if (value === null || value === undefined || !/^\d+$/.test(String(value))) return NaN;
+    var number = Number(value);
+    return number <= 9007199254740991 ? number : NaN;
+}
+
+function latestSnapshot(population) {
+    var row = read("RPT_Snap_Audience", 1, "SnapshotDate DESC, CapturedAt DESC",
+        ["PopulationType"], [population])[0];
+    var snapshot = row ? dateOnly(row.SnapshotDate) : "";
+    if (!snapshot || !fresh(row.CapturedAt)) {
+        issues.push("Warehouse: no recent " + population + " audience snapshot");
+        return "";
+    }
+    return snapshot;
+}
+
+function checkPromotion(batches, run) {
+    // Step 005 executes before the READY run is built. Avoid blaming it for a later delivery.
+    var batch = null;
+    for (var i = 0; i < batches.length; i++) {
+        var row = batches[i];
+        if (fresh(row.CompletedAt) && minutesBetween(row.CompletedAt, run.StartedAt) > 0) {
+            batch = row;
+            break;
+        }
+    }
+    if (!batch) {
+        issues.push("GA4 promotion: no fresh completed batch was available before the dashboard build");
+        return;
+    }
+    if (Number(batch.ExpectedDays) !== 14 || !(Number(batch.ExpectedRows) > 0) || !batch.WindowEnd) {
+        issues.push("GA4 promotion: the completed batch does not meet step 005's run-control requirements");
+        return;
+    }
+
+    var date = String(batch.WindowEnd);
+    var stage = read("RPT_GA4_DailyCampaign_STAGE", 1, "CampaignName ASC",
+        ["BatchId", "ReportDate"], [batch.BatchId, date])[0];
+    if (!stage) {
+        issues.push("GA4 promotion: no staging row for the final date of the completed batch");
+        return;
+    }
+    var target = read("RPT_GA4_DailyCampaign", 1, "CampaignName ASC",
+        ["ReportDate", "CampaignName"], [date, stage.CampaignName])[0];
+    var fields = ["Sessions", "EngagedSessions", "Views", "Transactions", "PurchaseRevenue",
+        "AveragePurchaseRevenue", "EcommercePurchases", "KeyEvents"];
+    for (var f = 0; f < fields.length; f++) {
+        if (!target || target[fields[f]] === null || target[fields[f]] === undefined ||
+            String(target[fields[f]]) === "" || stage[fields[f]] === null ||
+            stage[fields[f]] === undefined || String(stage[fields[f]]) === "" ||
+            Number(target[fields[f]]) !== Number(stage[fields[f]])) {
+            issues.push("GA4 promotion: final-date staging sample does not match the promoted data for " + date);
+            return;
+        }
+    }
+}
+
+function getPeriods(runID, area) {
+    var rows = read("RPT_UI_Period", 4, "PeriodType ASC", ["RunID", "Area"], [runID, area]);
+    var byType = {};
+    if (rows.length !== 3) {
+        issues.push("Dashboard: missing or duplicate periods for " + area);
+        return byType;
+    }
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i], type = String(row.PeriodType);
+        if (!/^(MONTH|QUARTER|YTD)$/.test(type) || byType[type] ||
+            !row.PeriodKey || String(row.CoverageStatus) !== "COMPLETE") {
+            issues.push("Dashboard: incomplete or duplicate period for " + area);
+            return {};
+        }
+        byType[type] = row;
+    }
+    return byType;
+}
+
+function totalRow(de, runID, period, scope) {
+    return read(de, 1, "RowKey ASC", ["RunID", "PeriodKey", "ScopeKey", "RowKey"],
+        [runID, period.PeriodKey, scope, "TOTAL"])[0];
+}
+
+function checkFirstPage(de, runID, period, scope, expected, sourceRows) {
+    if (expected === 0) return true;
+    var fields = ["RunID", "PeriodKey", "ScopeKey", "PageNumber"];
+    var values = [runID, period.PeriodKey, scope, 1];
+    if (sourceRows) {
+        fields.push("RowType");
+        values.push("SOURCE");
+    }
+    var rows = read(de, 26, "RowNumber ASC", fields, values);
+    if (rows.length !== Math.min(expected, 25)) return false;
+    for (var i = 0; i < rows.length; i++) {
+        if (count(rows[i].RowNumber) !== i + 1) return false;
+    }
+    return true;
+}
+
+function isRankingsList(value) {
+    if (!value) return false;
+    try {
+        var rows = Platform.Function.ParseJSON(String(value));
+        return Object.prototype.toString.call(rows) === "[object Array]" && rows.length <= 5;
+    } catch (error) {
+        return false;
+    }
+}
+
+function checkPublishedViews(runID, storedDate) {
+    var email = getPeriods(runID, "EMAIL_BAU");
+    var audience = getPeriods(runID, "AUDIENCE");
+    var acquisition = getPeriods(runID, "ACQUISITION");
+    var types = ["MONTH", "QUARTER", "YTD"];
+    for (var i = 0; i < types.length; i++) {
+        var type = types[i];
+        var emailPeriod = email[type], audiencePeriod = audience[type], acquisitionPeriod = acquisition[type];
+        if (emailPeriod) {
+            var total = totalRow("RPT_UI_EmailPeriod", runID, emailPeriod, emailScope);
+            var campaigns = total ? count(total.CampaignCount) : NaN;
+            if (isNaN(campaigns)) {
+                issues.push("Overview / Campaigns: missing or invalid default totals for " + type);
+            } else if (count(total.CampaignPageCount) !== Math.ceil(campaigns / 25) ||
+                !checkFirstPage("RPT_UI_Campaign", runID, emailPeriod, emailScope, campaigns, false)) {
+                issues.push("Campaigns: inconsistent default pagination for " + type);
+            }
+
+            if (!isNaN(campaigns)) {
+                var insights = read("RPT_UI_EmailInsight", 13, "SortOrder ASC",
+                    ["RunID", "PeriodKey", "ScopeKey"], [runID, emailPeriod.PeriodKey, emailScope]);
+                if (insights.length !== Math.min(5, campaigns) + 7) {
+                    issues.push("Overview: incomplete default email insight rows for " + type);
+                }
+            }
+
+            var start = dateOnly(emailPeriod.PeriodStart), end = dateOnly(emailPeriod.DataThrough);
+            var rank = start && end ? read("RPT_GA4_CampaignRankings", 1, "SnapshotKey ASC",
+                ["SnapshotKey"], [type + "|" + start + "|" + end])[0] : null;
+            if (!rank || !isRankingsList(rank.EUJson) || !isRankingsList(rank.AllJson)) {
+                issues.push("GA4 rankings: missing or unreadable default snapshot for " + type);
+            }
+        }
+        if (audiencePeriod) {
+            var audienceTotal = totalRow("RPT_UI_AudiencePeriod", runID, audiencePeriod, audienceScope);
+            var close = dateOnly(audiencePeriod.ClosingSnapshotDate);
+            if (!audienceTotal || !close || dateOnly(audienceTotal.SnapshotDate) !== close ||
+                (storedDate && close !== storedDate)) {
+                issues.push("Database: missing default totals or stale closing snapshot for " + type);
+            }
+        }
+        if (acquisitionPeriod) {
+            var acquisitionTotal = totalRow("RPT_UI_AcquisitionPeriod", runID, acquisitionPeriod, acquisitionScope);
+            var sources = acquisitionTotal ? count(acquisitionTotal.SourceCount) : NaN;
+            if (isNaN(sources) || !checkFirstPage("RPT_UI_AcquisitionPeriod", runID,
+                acquisitionPeriod, acquisitionScope, sources, true) ||
+                !audiencePeriod || String(acquisitionPeriod.PeriodKey) !== String(audiencePeriod.PeriodKey)) {
+                issues.push("Audience Health: missing default acquisition data or matching audience period for " + type);
+            }
+        }
+    }
+}
+
+function recordFailure(details) {
+    // If the log write fails, preserve the original failure for Automation Studio.
+    try {
+        var fields = ["ErrorID", "LoggedAt", "Details"];
+        var values = [Platform.Function.GUID(), Platform.Function.Now(), details.substring(0, 4000)];
+        if (dashboardRunID && dashboardRunID.length <= 36) {
+            fields.push("DashboardRunID");
+            values.push(dashboardRunID);
+        }
+        Platform.Function.InsertData("RPT_Reporting_HealthLog", fields, values);
+    } catch (loggingError) {
+        // The original error is raised by the caller.
+    }
+}
+
+function runHealthChecks() {
+    var stored = latestSnapshot("STORED");
+    var marketable = latestSnapshot("MARKETABLE");
+    if (stored && marketable && stored !== marketable) {
+        issues.push("Warehouse: stored and marketable snapshots are for different dates");
+    }
+    var completed = read("RPT_GA4_RunControl", 8, "StartedAt DESC, BatchId DESC", ["Status"], ["Complete"]);
+    var hasFreshIngest = false;
+    for (var i = 0; i < completed.length; i++) {
+        if (fresh(completed[i].CompletedAt)) {
+            hasFreshIngest = true;
+            break;
+        }
+    }
+    if (!hasFreshIngest) issues.push("GA4 ingest: no completed batch in the last eight hours");
+
+    var run = read("RPT_UI_Run", 1, "CompletedAt DESC, RunID DESC",
+        ["DashboardKey", "Status"], ["HERTZ_EMEA", "READY"])[0];
+    if (run && run.RunID) dashboardRunID = String(run.RunID);
+    if (!run || String(run.DefinitionVersion) !== "ui_v2" || !fresh(run.CompletedAt)) {
+        issues.push("Dashboard publish: no recent READY ui_v2 run");
+    } else {
+        if (hasFreshIngest) checkPromotion(completed, run);
+        checkPublishedViews(String(run.RunID), stored);
+    }
+}
+
+try {
+    runHealthChecks();
+} catch (error) {
+    var failure = "Monitor could not complete" +
+        (lastDataExtension ? " while reading or validating " + lastDataExtension : "");
+    issues.push(failure);
+    recordFailure("Hertz reporting health check: " + issues.join(" | "));
+    throw error;
+}
+
+if (testAlert) issues.push("TEST: intentional check of logging and error email");
+if (issues.length) {
+    var message = "Hertz reporting health check: " + issues.join(" | ");
+    recordFailure(message);
+    throw new Error(message);
+}
+</script>

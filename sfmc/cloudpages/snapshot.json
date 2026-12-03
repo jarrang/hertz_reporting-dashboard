@@ -1,26 +1,30 @@
 {
-  "source": "SFMC CloudPage exports supplied by Rob on 2026-11-04",
-  "normalisation": "Replace only hertzGatewayExpected with REPLACE_WITH_PRIVATE_GATEWAY_KEY. Retain all other bytes.",
+  "source": "Supplied SFMC exports from 2026-11-04 and the December Campaigns rollout.",
+  "normalisation": "Production gateway key replaced with REPLACE_WITH_PRIVATE_GATEWAY_KEY.",
   "pages": [
     {
       "file": "reporting-dashboard-index.html",
       "view": "overview",
-      "sha256": "8e5d34a06c0c2c3441b107445695f36cb04632e872160fbe26af811d5c701870"
+      "sha256": "8e5d34a06c0c2c3441b107445695f36cb04632e872160fbe26af811d5c701870",
+      "source": "2026-11-04 SFMC source export"
     },
     {
       "file": "reporting-dashboard-campaigns.html",
       "view": "campaigns",
-      "sha256": "c48d7dd66039927c836275d8a0f58a2f350d2d86b15b468364097bf91fda8b2b"
+      "sha256": "a80388827af3843cb0437ceaf3c38b71d0c54abc9ef39ef7f842cce50d0efe93",
+      "source": "December Campaigns rankings and drill-down rollout"
     },
     {
       "file": "reporting-dashboard-database.html",
       "view": "database",
-      "sha256": "217b8a289fbf35b925bc60e5e44bb8e6a856cc483674e30ff0f54753792e927c"
+      "sha256": "217b8a289fbf35b925bc60e5e44bb8e6a856cc483674e30ff0f54753792e927c",
+      "source": "2026-11-04 SFMC source export"
     },
     {
       "file": "reporting-dashboard-audience-health.html",
       "view": "audience-health",
-      "sha256": "68c63bc2259ab9999329c48ca18d2d1b18778d8c9aaf6c9b12a635fdb8274819"
+      "sha256": "68c63bc2259ab9999329c48ca18d2d1b18778d8c9aaf6c9b12a635fdb8274819",
+      "source": "2026-11-04 SFMC source export"
     }
   ]
 }

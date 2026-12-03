@@ -1,0 +1,93 @@
+<script runat="server">
+/*
+Creates MONTH, QUARTER and YTD rows for EMAIL_BAU, AUDIENCE and ACQUISITION.
+The cutoff is the latest STORED audience SnapshotDate.
+Prior-year comparison rows are not created in this release.
+*/
+var CONFIG = {
+    DASHBOARD_KEY: 'HERTZ_EMEA',
+    DEFINITION_VERSION: 'ui_v2',
+    RUN_DE: 'RPT_UI_Run',
+    PERIOD_DE: 'RPT_UI_Period',
+    AUDIENCE_SOURCE_DE: 'RPT_Snap_Audience'
+};
+function stop(message) { throw new Error(message); }
+function orderedRows(name, count, orderBy, columns, values) {
+    return Platform.Function.LookupOrderedRows(name, count, orderBy, columns, values) || [];
+}
+function pad2(value) { return value < 10 ? '0' + value : String(value); }
+function cloneDate(value) {
+    return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+}
+function addDays(value, days) {
+    var result = cloneDate(value);
+    result.setDate(result.getDate() + days);
+    return result;
+}
+function sqlDate(value) {
+    return value.getFullYear() + '-' + pad2(value.getMonth() + 1) + '-' + pad2(value.getDate()) + ' 00:00:00';
+}
+function monthKey(value) { return 'M' + value.getFullYear() + pad2(value.getMonth() + 1); }
+function quarterKey(value) {
+    return 'Q' + value.getFullYear() + 'Q' + (Math.floor(value.getMonth() / 3) + 1);
+}
+function yearKey(value) { return 'Y' + value.getFullYear(); }
+function insertPeriod(runID, area, periodKey, periodType, periodStart, periodEndExclusive, dataThrough, closingSnapshotDate) {
+    var inserted = Platform.Function.InsertData(
+        CONFIG.PERIOD_DE,
+        [
+            'RunID', 'Area', 'PeriodKey', 'PeriodType', 'PeriodStart',
+            'PeriodEndExclusive', 'PriorPeriodKey', 'PriorStart', 'PriorEndExclusive',
+            'DataThrough', 'CoverageStatus', 'ComparisonReady', 'OpeningSnapshotDate',
+            'ClosingSnapshotDate', 'DefinitionVersion', 'ReasonCode'
+        ],
+        [
+            runID, area, periodKey, periodType, sqlDate(periodStart),
+            sqlDate(periodEndExclusive), null, null, null,
+            sqlDate(dataThrough), 'COMPLETE', 0, null,
+            closingSnapshotDate ? sqlDate(closingSnapshotDate) : null,
+            CONFIG.DEFINITION_VERSION, 'DAILY_BUILD'
+        ]
+    );
+    if (Number(inserted) !== 1) { stop('Could not register ' + area + ' / ' + periodKey + '.'); }
+}
+var runs = orderedRows(
+    CONFIG.RUN_DE, 2, 'StartedAt DESC',
+    ['DashboardKey', 'Status'], [CONFIG.DASHBOARD_KEY, 'BUILDING']
+);
+if (runs.length !== 1) { stop('Expected exactly one BUILDING reporting run.'); }
+var run = runs[0];
+if (String(run.DefinitionVersion) !== CONFIG.DEFINITION_VERSION) {
+    stop('Reporting definition version mismatch.');
+}
+var existingPeriods = orderedRows(CONFIG.PERIOD_DE, 1, 'PeriodKey ASC', ['RunID'], [run.RunID]);
+if (existingPeriods.length > 0) { stop('Reporting periods already exist for this RunID.'); }
+var latestSnapshots = orderedRows(
+    CONFIG.AUDIENCE_SOURCE_DE, 1, 'SnapshotDate DESC',
+    ['PopulationType'], ['STORED']
+);
+if (latestSnapshots.length !== 1 || !latestSnapshots[0].SnapshotDate) {
+    stop('No STORED audience snapshot is available to set the reporting cutoff.');
+}
+var cutoff = cloneDate(new Date(String(latestSnapshots[0].SnapshotDate)));
+if (isNaN(cutoff.getTime())) { stop('Could not parse the latest audience SnapshotDate.'); }
+var dataThrough = addDays(cutoff, -1);
+var monthStart = new Date(dataThrough.getFullYear(), dataThrough.getMonth(), 1);
+var quarterStart = new Date(dataThrough.getFullYear(), Math.floor(dataThrough.getMonth() / 3) * 3, 1);
+var yearStart = new Date(dataThrough.getFullYear(), 0, 1);
+var periods = [
+    { key: monthKey(dataThrough), type: 'MONTH', start: monthStart },
+    { key: quarterKey(dataThrough), type: 'QUARTER', start: quarterStart },
+    { key: yearKey(dataThrough), type: 'YTD', start: yearStart }
+];
+var areas = ['EMAIL_BAU', 'AUDIENCE', 'ACQUISITION'];
+for (var i = 0; i < areas.length; i++) {
+    for (var j = 0; j < periods.length; j++) {
+        insertPeriod(
+            run.RunID, areas[i], periods[j].key, periods[j].type,
+            periods[j].start, cutoff, dataThrough,
+            areas[i] === 'AUDIENCE' ? cutoff : null
+        );
+    }
+}
+</script>

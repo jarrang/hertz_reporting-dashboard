@@ -1,21 +1,24 @@
 # Current dashboard activities
 
-Live 060, 065 and 120 were supplied by Rob on 4 November 2026. The source below preserves their logic and comments, with chat formatting escapes removed. 005 comes from the completed November ingestion MVP.
+Live 060, 065 and 120 were supplied by Rob on 4 November 2026. The source below preserves their logic and comments, with chat formatting escapes removed. 005 matches the subsequently supplied live promotion query. The December source review also reconciled the 010, 020 and 130 script logic with the supplied live source, using the existing repository formatting.
 
 | File / activity | Target | Data action | External key |
 |---|---|---|---|
-| `005-promote-ga4-data.sql` | `RPT_GA4_DailyCampaign` | Update | Not supplied |
-| `060-build-campaign-pages.sql` | `RPT_UI_Campaign` | Append | Not supplied |
+| `005-promote-ga4-data.sql` | `RPT_GA4_DailyCampaign` | Update | `F1FDC2E8-3128-491A-9D8C-F2222DCE5193` |
+| `010-begin-reporting-run.ssjs.html` | Script activity | Not applicable | `eb5c5f3f-b2b6-444b-9087-4c223bf43422` |
+| `020-register-reporting-periods.ssjs.html` | Script activity | Not applicable | `aea28aef-f2bf-46a8-ba82-c97c4db80674` |
+| `060-build-campaign-pages.sql` | `RPT_UI_Campaign` | Append | `B55C056F-683D-486F-895A-9517BAE2D90A` |
 | `065-build-email-insights.sql` | `RPT_UI_EmailInsight` | Append | `CBCDADE2-E25A-4915-BC12-E8CDB9CD2267` |
 | `120-publish-reporting-run.ssjs.html` | Script activity | Not applicable | `f33b5c94-b49f-476e-9b7f-c16db9bcb238` |
+| `130-cleanup-reporting-runs.ssjs.html` | Script activity | Not applicable | `7ce38f91-f8bf-46f6-87af-e425ab91b143` |
 
-065 is in `Query/Jarrang/Reporting/Dashboard`. 120 is in `Scripts/Jarrang/Reporting/Dashboard`.
+005 is in `Query/Jarrang/Reporting/Google Analytics`. 060 and 065 are in `Query/Jarrang/Reporting/Dashboard`. 010, 020, 120 and 130 are in `Scripts/Jarrang/Reporting/Dashboard`.
 
 Keep all activities in separate sequential steps, in this order:
 
 `005 → 010 → 020 → 030 → 040 → 050 → 060 → 065 → 070 → 080 → 090 → 100 → 110 → 120 → 130`
 
-The other activity definitions are historical copies under `../reference/2026-10-08/automation/`. Never select the archived 060, 065 or 120 instead of these current versions.
+The other eight activity definitions still need a source comparison against the supplied December workflow. The checked-in copies under `../reference/2026-10-08/automation/` are dated references. Never select the archived 060, 065 or 120 instead of these current versions.
 
 ## GA4 contract
 
