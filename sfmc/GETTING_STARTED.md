@@ -12,7 +12,7 @@ SFMC prepares the data once a day. The CloudPages read those prepared results. C
 | 07:15 | **RPT - Daily Warehouse Refresh** | Prepares the SFMC reporting tables used by the dashboard, including email activity and stored and marketable audience snapshots. |
 | 08:45 | **Daily Dashboard Refresh** | Promotes a validated GA4 batch, registers Month, Quarter and YTD periods and builds the dashboard tables. Step 120 marks the run `READY` once the prepared output passes its checks. |
 | Around 10:30 | Apps Script `refreshGa4CampaignRankings` | Refreshes the recent dates in the **Daily GA4** Sheets cache. Publishes EU and All Emails rankings and their daily drill-down data through `ga4-campaign-rankings`. |
-| 11:30, planned | **RPT - Reporting Health Monitor** | Checks warehouse and dashboard freshness, the principal page inputs and GA4 delivery. See the [monitor notes](monitoring/README.md) for the live verification still needed. |
+| 11:37, once as captured | **Reporting Health Monitor** | Checks warehouse and dashboard freshness, the principal page inputs and GA4 delivery. See the [monitor notes](monitoring/README.md) for the live verification still needed. |
 
 These are the supplied schedules. Check the live configuration before changing them. GA4 uses **America/New_York** to decide which reporting date an event belongs to. The schedules above are UK local time.
 
@@ -30,15 +30,17 @@ The folder paths below are relative to the relevant SFMC asset browser.
 
 | Where to look | What you’ll find |
 | --- | --- |
-| **Automation Studio → Automations** | Search for **RPT - Daily Warehouse Refresh**, **Daily Dashboard Refresh** and **RPT - Reporting Health Monitor**. Open **Workflow** for step order and **Activity** for run history and notifications. |
-| **Query / Jarrang / Reporting / Reporting Foundation** | Warehouse SQL activities. The [dated Foundation reference](reference/2026-10-08/foundation/README.md) covers the audience and acquisition work. |
+| **Automation Studio → Automations** | Search for **RPT - Daily Warehouse Refresh**, **Daily Dashboard Refresh** and **Reporting Health Monitor**. Open **Workflow** for step order and **Activity** for run history and notifications. |
+| **Query / Jarrang / Reporting / Reporting Foundation** | Warehouse SQL activities. The [warehouse register](foundation/README.md) lists the live activities, step order, targets and keys. |
 | **Query / Jarrang / Reporting / Google Analytics** | `005-promote-ga4-data`, the first query in **Daily Dashboard Refresh**. |
 | **Query / Jarrang / Reporting / Dashboard** and **Scripts / Jarrang / Reporting / Dashboard** | The dashboard build queries and scripts. Use the [activity register](automation/README.md) for step order, targets and external keys where recorded. |
-| **Data Extensions / Jarrang / Reporting / Reporting Foundation** | Warehouse reporting data and `RPT_GA4_DailyCampaign`, the promoted GA4 data used for send-level metrics. **Staging** holds `RPT_GA4_DailyCampaign_STAGE` and `RPT_GA4_RunControl`. |
+| **Data Extensions / Jarrang / Reporting / Reporting Foundation** | Warehouse reporting data and `RPT_GA4_DailyCampaign`, the promoted GA4 data used for send-level metrics. **Staging** holds `RPT_GA4_DailyCampaign_STAGE` and `RPT_GA4_RunControl`, plus the two marketable stages. |
 | **Data Extensions / Jarrang / Reporting / Dashboard / Control** | `RPT_UI_Run` records build status and completion time. `RPT_UI_Period` stores the reporting windows. `RPT_Reporting_HealthLog` records monitor failures. |
 | **Data Extensions / Jarrang / Reporting / Dashboard / Working** | `RPT_UI_JobStage`, the prepared list of eligible email jobs used during the build. |
-| **Data Extensions / Jarrang / Reporting / Dashboard / Published** | `RPT_UI_EmailPeriod`, `RPT_UI_Campaign`, `RPT_UI_EmailInsight`, `RPT_UI_AudiencePeriod` and `RPT_UI_AcquisitionPeriod`. These feed the production views. For the separate rankings store, search Data Extensions by the exact name `RPT_GA4_CampaignRankings`. Its folder has not been verified. |
-| **CloudPages** | Find the four page slugs in the [page map](README.md#pages-and-prepared-data). Find the two GA4 JSON Code Resources by the slugs `ga4-ingest` and `ga4-campaign-rankings`. The collection names have not been recorded. |
+| **Data Extensions / Jarrang / Reporting / Dashboard / Published** | `RPT_UI_EmailPeriod`, `RPT_UI_Campaign`, `RPT_UI_EmailInsight`, `RPT_UI_AudiencePeriod` and `RPT_UI_AcquisitionPeriod`. These feed the production views. This folder also holds the separate `RPT_GA4_CampaignRankings` store. |
+| **CloudPages / Jarrang / Reporting Dashboard** | Landing Pages **index**, **campaigns**, **database** and **audience-health**, plus JSON Code Resources **GA4 Ingest** and **GA4 Campaign Rankings**. The folder also contains **Diagnostics**, whose source has not been captured. See the [page map](README.md#pages-and-prepared-data). |
+
+See the [schema register](schemas/README.md) for captured field settings and restore gaps.
 
 The Google project is **Hertz GA4 Reporting - MVP**. Its **Triggers** and **Executions** show the schedule and results for the two GA4 feeds. The repository copies are under [Apps Script source](ga4/apps-script/).
 

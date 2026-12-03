@@ -45,9 +45,9 @@ Current dashboard order:
 
 Use the current `automation/` copies of 060, 065 and 120. The archived variants predate the GA4 contract. Current 060 aggregates GA4 by case-insensitive campaign name and selected period, withholding metrics for names shared by multiple eligible jobs. Its coverage status counts distinct GA4 dates across the period, not dates with traffic for each campaign. Current 065 adds five revenue slots per scope; current 120 validates those slots before publishing, matching the live Overview reader. The supplied 060's introductory September-only coverage note is historical commentary and is preserved verbatim; it does not describe current ingestion coverage.
 
-The current `RPT_UI_Campaign` and `RPT_UI_EmailInsight` field definitions are still needed for a complete schema backup. Their GA4 fields are visible in the supplied SQL, but column references and CAST expressions do not establish the live DE types, keys or nullability.
+The field names and types for `RPT_UI_Campaign` and `RPT_UI_EmailInsight` are captured in the schema register. The screenshots show the keys and upper field flags. Lower field flags and retention remain to verify.
 
-Foundation source covers the supplied audience/acquisition corrections, not every Warehouse activity. Diagnostic and one-off backfill files are reference tasks, not daily steps.
+The [warehouse register](foundation/README.md) lists all 19 supplied Warehouse Refresh queries, their steps and target actions. Diagnostic and one-off backfill files remain under the dated reference. See the [schema register](schemas/README.md) for the live Data Extension captures and remaining field settings.
 
 ## Checks and deployment
 

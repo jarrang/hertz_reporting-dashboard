@@ -1,0 +1,18 @@
+DataExtension,ExternalKey,ExternalKeyEvidence,Folder,Type,Sendable,Retention
+RPT_UI_Campaign,6EA2D635-2925-46B3-B899-E6686E8C6A66,Properties screenshot,Data Extensions / Jarrang / Reporting / Dashboard / Published,Standard,No,Unverified
+RPT_UI_EmailInsight,RPT_UI_EmailInsight,Properties screenshot,Data Extensions / Jarrang / Reporting / Dashboard / Published,Standard,No,Unverified
+RPT_GA4_CampaignRankings,RPT_GA4_CampaignRankings,Properties screenshot,Data Extensions / Jarrang / Reporting / Dashboard / Published,Standard,No,Unverified
+RPT_GA4_DailyCampaign_STAGE,380B3E0C-4DC4-45CE-8AA7-372DD1F19151,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation / Staging,Standard,No,Unverified
+RPT_GA4_RunControl,4E7E1992-D620-4C11-84C7-93505328ADAA,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation / Staging,Standard,No,Unverified
+RPT_UI_Period,D8223417-8961-4A86-9352-0EA993D5B0B1,Properties screenshot,Data Extensions / Jarrang / Reporting / Dashboard / Control,Standard,No,Unverified
+RPT_Reporting_HealthLog,RPT_Reporting_HealthLog,Properties screenshot,Data Extensions / Jarrang / Reporting / Dashboard / Control,Standard,No,Unverified
+RPT_UI_Run,5CB2A14B-E8C2-4922-8BC5-D97C4A309057,October reference,Data Extensions / Jarrang / Reporting / Dashboard / Control,Standard,No,Unverified
+RPT_UI_JobStage,F114C730-8B48-4600-A5EF-31F810CEB791,October reference,Data Extensions / Jarrang / Reporting / Dashboard / Working,Standard,No,Unverified
+RPT_UI_EmailPeriod,2BF236F7-8542-458F-9B82-8E99E5BBA1CB,October reference,Data Extensions / Jarrang / Reporting / Dashboard / Published,Standard,No,Unverified
+RPT_UI_AudiencePeriod,11D472A7-4C71-4405-B838-20CC5674C451,October reference,Data Extensions / Jarrang / Reporting / Dashboard / Published,Standard,No,Unverified
+RPT_UI_AcquisitionPeriod,E2F3E770-E43B-471F-8B5D-FA571AF038B5,October reference,Data Extensions / Jarrang / Reporting / Dashboard / Published,Standard,No,Unverified
+RPT_Snap_Audience,rpt_snap_audience,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Agg_AudienceAcquisition,rpt_agg_audience_acquisition,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Dim_Job,rpt_dim_job,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_Agg_JobSummary,rpt_agg_jobsummary,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified
+RPT_GA4_DailyCampaign,RPT_GA4_DailyCampaign,Properties screenshot,Data Extensions / Jarrang / Reporting / Reporting Foundation,Standard,No,Unverified

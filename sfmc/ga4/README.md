@@ -1,6 +1,6 @@
 # GA4 daily refresh
 
-The daily controller and decimal helper come from the November MVP. The live GA4 reader was supplied in December, after the campaign case-variant fix. Its function name is retained because the controller calls it.
+The daily controller, decimal helper and manifest were checked against the supplied December source. The live GA4 reader includes the campaign case-variant fix. Its function name is retained because the controller calls it.
 
 | File | Destination / purpose |
 |---|---|
@@ -27,8 +27,8 @@ The MVP rejects empty source dates and dates with 2,000 or more rows. Returned z
 
 Campaigns now has independent EU and All Emails rankings with market, audience and stage scopes and daily campaign details. The daily publisher is `apps-script/GA4CampaignRankings.gs` and reads a Sheets cache through `apps-script/GA4CampaignRankingsCache.gs`. It writes the snapshots and detail records through `ga4-campaign-rankings.ssjs.html`. This copy includes the receiver correction validated on 3 December.
 
-The rankings receiver uses `EXPECTED_TOKEN_HASH` with a placeholder in source. In the live script, `GA4_RANKINGS_ENDPOINT` and `GA4_RANKINGS_CACHE_ID` identify the receiver and spreadsheet. Use a private configuration store for live values. The Apps Script manifest in this update includes the spreadsheet scope required by the cache. Verify the complete manifest against the live project before using it for deployment.
+The rankings receiver uses `EXPECTED_TOKEN_HASH` with a placeholder in source. In the live script, `GA4_RANKINGS_ENDPOINT` and `GA4_RANKINGS_CACHE_ID` identify the receiver and spreadsheet. Use a private configuration store for live values. The supplied live Apps Script manifest includes the spreadsheet scope required by the cache.
 
-The ranking cache uses the **Daily GA4** tab. The `refreshGa4CampaignRankings` daily trigger is configured around 10:30 Europe/London. `RPT_GA4_CampaignRankings` uses `SnapshotKey` (Text 40, primary key), `EUJson` (Text 4000) and `AllJson` (Text 4000). Confirm those field definitions and retention in the live DE.
+The ranking cache uses the **Daily GA4** tab. The `refreshGa4CampaignRankings` daily trigger is configured around 10:30 Europe/London. `RPT_GA4_CampaignRankings` uses `SnapshotKey` (Text 40, primary key), `EUJson` (Text 4000) and `AllJson` (Text 4000). The [schema register](../schemas/README.md) records the live field settings in **Dashboard / Published**. Retention still needs confirmation.
 
 The live `apps-script/GA4RankingsBackfill.gs` is included. It supplies the date helpers used by the scheduled publisher. The backfill worker is for populating the cache on setup or recovery. Historical cache contents and live Script Properties must be restored separately. The original ingest receiver was compared with the supplied 2 December exports and matches after credential and whitespace normalisation.

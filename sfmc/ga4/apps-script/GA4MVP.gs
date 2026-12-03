@@ -1,5 +1,5 @@
-/* Production daily controller: GA4MVP.gs.
- * Keep GA4Reader.gs and DecimalHelpers.gs.
+/* Add as a NEW Apps Script file named GA4MVP.
+ * Keep Code.gs and the file containing sfmcDecimal_().
  * This file creates fresh production run IDs and owns only its own triggers.
  */
 const GA4_MVP = Object.freeze({
