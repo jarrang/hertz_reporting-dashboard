@@ -1,0 +1,54 @@
+/* CSS-only menu styling where customisable selects are supported. */
+@supports (appearance:base-select) and selector(select::picker(select)) {
+  @media(forced-colors:none) {
+    select,select::picker(select) {
+      appearance: base-select;
+    }
+
+    select::picker-icon {
+      display: none;
+    }
+
+    select::picker(select) {
+      font: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid #cecec5;
+      border-radius: 8px;
+      padding: 4px;
+      box-shadow: 0 6px 18px rgb(0 0 0 / .12);
+    }
+
+    select option {
+      padding: 8px 10px;
+      border-radius: 4px;
+    }
+
+    select option:not(:disabled):is(:hover,:focus) {
+      background: #fff4c2;
+      color: var(--ink);
+    }
+
+    select option:checked {
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    select option:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: -2px;
+    }
+
+  }
+
+}
+
+@media(forced-colors:active) {
+  select {
+    -webkit-appearance: auto;
+    appearance: auto;
+    background-image: none;
+  }
+
+}

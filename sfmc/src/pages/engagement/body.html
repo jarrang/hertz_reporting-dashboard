@@ -1,0 +1,135 @@
+<main class="main" id="overview" tabindex="-1">
+  <header class="topbar">
+    <div class="breadcrumb">Hertz <span>/</span> <b>Engagement</b></div>
+    <div class="topbar-right">
+      <span class="small muted" id="last-refreshed"></span>
+      <div class="roundel" aria-hidden="true">EU</div>
+    </div>
+  </header>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Audience intelligence</div>
+      <h1>Engagement</h1>
+      <p>Understand how your marketable BAU audience engages with Hertz, beyond individual email campaigns.</p>
+    </div>
+    <button type="button" class="primary" id="export" disabled>Export engagement</button>
+  </div>
+  <div class="loading-panel" id="loading" role="status">Preparing view…</div>
+  <div class="notice error" id="load-error" role="alert" hidden></div>
+  <noscript><p class="notice">JavaScript is required to view this report.</p></noscript>
+  <div id="report" hidden>
+    <div class="notice" id="preview-note" hidden>
+      Local preview · sample records. No live SFMC connection.
+    </div>
+    <div class="notice" id="stale-report" role="status" hidden>
+      This report has not refreshed in over 36 hours. Figures are from the last published reporting run.
+    </div>
+    <div class="filterbar regional-filters">
+      <div class="filter-fields">
+        <div class="filter-field"><label for="period">Period</label><select id="period"></select></div>
+        <div class="filter-field wide"><label for="market">Market</label><select id="market"></select></div>
+        <div class="filter-field"><label for="audience">Audience</label><select id="audience"></select></div>
+      </div>
+    </div>
+    <div class="scope-bar">
+      <div><strong id="scope-title"></strong></div>
+      <span class="date-range" id="dates"></span>
+    </div>
+    <div class="view-actions engagement-actions">
+      <button type="button" class="text-button" id="definitions">Metric definitions</button>
+      <button type="button" class="text-button" id="reset">Reset filters</button>
+    </div>
+    <div id="unavailable" class="panel panel-content" role="status" hidden></div>
+    <div id="engagement-content" hidden>
+      <section class="panel signal-filter" aria-labelledby="signal-heading">
+        <div class="signal-heading">
+          <div>
+            <h2 id="signal-heading">Engagement signals</h2>
+            <p>Include email addresses matching any selected signal.</p>
+          </div>
+          <div class="preset-group" aria-label="Engagement presets">
+            <button type="button" data-mask="15">All signals</button>
+            <button type="button" data-mask="14">Clicks + commercial</button>
+            <button type="button" data-mask="12">Commercial</button>
+            <button type="button" data-mask="3">Email</button>
+          </div>
+        </div>
+        <fieldset class="signal-options">
+          <legend class="sr-only">Select engagement signals</legend>
+          <label class="signal-option"><input type="checkbox" data-bit="1" checked><span><strong>Email opens</strong><small>Last 180 days</small></span></label>
+          <label class="signal-option"><input type="checkbox" data-bit="2" checked><span><strong>Email clicks</strong><small>Last 180 days</small></span></label>
+          <label class="signal-option"><input type="checkbox" data-bit="4" checked><span><strong>Recent rentals</strong><small>Last 12 months</small></span></label>
+          <label class="signal-option"><input type="checkbox" data-bit="8" checked><span><strong>Upcoming reservations</strong><small>At snapshot date</small></span></label>
+        </fieldset>
+        <p class="sr-only" id="signal-status" role="status" aria-live="polite"></p>
+      </section>
+      <div class="notice tracking-note" id="tracking-note" hidden></div>
+      <div class="section-header"><div><h2>Audience overview</h2><p id="overview-note"></p></div></div>
+      <div class="kpis" id="engagement-kpis" aria-live="polite"></div>
+      <div class="two-col engagement-grid">
+        <section class="panel">
+          <div class="panel-heading">
+            <div><h3>Audience distribution</h3><p>Each email address is counted once</p></div>
+          </div>
+          <div class="panel-content" id="distribution"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading">
+            <div><h3>Individual engagement signals</h3><p>Share of marketable BAU audience; signals can overlap</p></div>
+          </div>
+          <div class="panel-content" id="signal-metrics"></div>
+        </section>
+      </div>
+      <section class="section panel">
+        <div class="panel-heading"><div><h3>Member and non-member comparison</h3><p id="audience-note"></p></div></div>
+        <div class="panel-content" id="audience-comparison"></div>
+      </section>
+      <section class="section panel trend-panel" id="trend-panel">
+        <div class="panel-heading">
+          <div><h3>Engagement over time</h3><p id="trend-note"></p></div>
+          <label class="trend-select"><span class="sr-only">Trend measure</span><select id="trend-metric" class="metric-select">
+            <option value="rate">Engagement rate</option>
+            <option value="matching">Matching audience</option>
+          </select></label>
+        </div>
+        <div id="trend-chart" class="chart"></div>
+        <details class="chart-table"><summary>View daily counts</summary><div id="trend-table"></div></details>
+      </section>
+      <section class="section">
+        <div class="section-header">
+          <div><h3>Engagement by market</h3><p id="market-note"></p></div>
+          <label><span class="sr-only">Sort markets</span><select id="market-sort" class="metric-select market-sort">
+            <option value="rate-desc">Engagement % (highest)</option>
+            <option value="rate-asc">Engagement % (lowest)</option>
+            <option value="market">Market code</option>
+            <option value="count">Matching audience</option>
+          </select></label>
+        </div>
+        <div class="panel" id="market-table"></div>
+        <p class="small muted market-scroll-hint" id="market-scroll-hint" hidden>Scroll the table horizontally to see all columns.</p>
+      </section>
+      <p class="small muted engagement-footnote">The BAU audience uses the final Member and Non-member sending Data Extensions and active List 146 membership. Rentals and reservations are commercial activity signals, not bookings attributed to email. Daily snapshots are not additive across time.</p>
+    </div>
+    <footer class="footer"><span>Hertz EMEA reporting</span><span>Hertz · EMEA marketing intelligence</span></footer>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head">
+    <h2 id="dialog-title">Metric definitions</h2>
+    <button type="button" id="close-dialog" aria-label="Close details">✕</button>
+  </div>
+  <div class="dialog-body">
+    <h3>Population</h3>
+    <p>Final BAU Member and Non-member sending audiences, active on List 146. This differs from the Database tab’s marketable population before final audience filtering. Counts are based on email addresses, not verified unique individuals.</p>
+    <h3>Signal windows</h3>
+    <p>Opens, clicks and send history: rolling 180 days. Recent rental: latest rental date within the previous 12 months and not after capture. Upcoming reservation: a positive future reservation count in the source snapshot. These are working reporting definitions, not consent or suppression rules.</p>
+    <h3>Engagement rate</h3>
+    <p>Eligible email addresses matching any selected signal, divided by the eligible population at the same snapshot date. A contact matching more than one signal is counted once. No matching signal does not mean no other engagement.</p>
+    <h3>Audience distribution</h3>
+    <p>Matching: meets the selected definition. Other signals only: has recorded engagement but none selected. Sent, no recorded activity: a recent send and no engagement signal of any kind. Insufficient history: no recorded recent send and no recorded engagement signal.</p>
+    <h3>Reporting period</h3>
+    <p>Month, Quarter and YTD control the snapshot history displayed. The headline figures use the last available snapshot within that period, not a sum of daily figures. Engagement history begins on 11 December 2026.</p>
+    <h3>Measurement limitations</h3>
+    <p>France and Italy have Journey open and click tracking disabled. Recorded opens may include privacy-related prefetching; recorded clicks may include automated link scanning. A send does not prove delivery. Commercial activity is not attributable to a particular email. Czechia and Slovakia are not covered by the current engagement source.</p>
+  </div>
+</dialog>

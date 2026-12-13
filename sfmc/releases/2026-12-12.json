@@ -1,0 +1,47 @@
+{
+  "source": "Sanitised inputs only. Publication unverified.",
+  "main": "d9c06026398ac825dde193486cae05357a47c70b",
+  "backup": "8fb39b447e5a5888e98e01e480d85acf1001c514",
+  "views": {
+    "overview": {
+      "file": "reporting-dashboard-index.html",
+      "reviewInput": "Hertz-Overview-independent-insights.html",
+      "reviewSha256": "0ed8c8fdb921bb8a367a696b4bed9522c7cc732ae8af732cfaa8dd2c81e92c89",
+      "originalUploadSha256": "88009bb5dfdb4537efbf00aac7377e40ac9a59671cf3852bd3874b762bebb512",
+      "mainSha256": "8e5d34a06c0c2c3441b107445695f36cb04632e872160fbe26af811d5c701870",
+      "backupSha256": "8e5d34a06c0c2c3441b107445695f36cb04632e872160fbe26af811d5c701870"
+    },
+    "campaigns": {
+      "file": "reporting-dashboard-campaigns.html",
+      "reviewInput": "Hertz-Campaigns-GA4-exports.html",
+      "reviewSha256": "9f02bf6a45856150f002bded543172845d374f8e9662cc56f588c1db27fbd02c",
+      "originalUploadSha256": "36e707eea80e7e9135d00fcb5ce68c200d5d6b5d15bae13972cbd8d34f59176a",
+      "mainSha256": "c48d7dd66039927c836275d8a0f58a2f350d2d86b15b468364097bf91fda8b2b",
+      "backupSha256": "a80388827af3843cb0437ceaf3c38b71d0c54abc9ef39ef7f842cce50d0efe93"
+    },
+    "database": {
+      "file": "reporting-dashboard-database.html",
+      "reviewInput": "Hertz-Database-calendar-trends.html",
+      "reviewSha256": "e6ceb617982d8bed4525a036d8668b8d93a83c8dec3f6075fcd19df1cc44b899",
+      "originalUploadSha256": "95145d8247893c15806ebba1ea96ee4449933e16e088d6feca50d27a7929135d",
+      "mainSha256": "217b8a289fbf35b925bc60e5e44bb8e6a856cc483674e30ff0f54753792e927c",
+      "backupSha256": "217b8a289fbf35b925bc60e5e44bb8e6a856cc483674e30ff0f54753792e927c"
+    },
+    "audience-health": {
+      "file": "reporting-dashboard-audience-health.html",
+      "reviewInput": "Hertz-Audience-Health-full-export.html",
+      "reviewSha256": "b77d6901618c4c0b51fe9616c9d31399c0f34c21a406d39122afcb5abc3f845d",
+      "originalUploadSha256": "af0512c94420dbdffe3d99223d0afb9dd358745762d71eef87c53a712c8cecdc",
+      "mainSha256": "68c63bc2259ab9999329c48ca18d2d1b18778d8c9aaf6c9b12a635fdb8274819",
+      "backupSha256": "68c63bc2259ab9999329c48ca18d2d1b18778d8c9aaf6c9b12a635fdb8274819"
+    },
+    "engagement": {
+      "file": "reporting-dashboard-engagement.html",
+      "reviewInput": "reporting-dashboard-engagement(1).html",
+      "reviewSha256": "ce00820462a9cc29f6acc7ceb6ce35d7073a8db4f4f399cb319d7c00da1b4fb4",
+      "originalUploadSha256": "ce00820462a9cc29f6acc7ceb6ce35d7073a8db4f4f399cb319d7c00da1b4fb4",
+      "mainSha256": null,
+      "backupSha256": null
+    }
+  }
+}

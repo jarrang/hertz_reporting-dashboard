@@ -1,4 +1,5 @@
 // Local source checks only. No remote requests, credentials or publishing.
+import './check-pages.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname, join, extname } from 'node:path';

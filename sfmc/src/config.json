@@ -1,0 +1,130 @@
+{
+  "dashboard": "HERTZ_EMEA",
+  "definition": "ui_v2",
+  "de": {
+    "run": "RPT_UI_Run",
+    "period": "RPT_UI_Period",
+    "email": "RPT_UI_EmailPeriod",
+    "campaign": "RPT_UI_Campaign",
+    "insight": "RPT_UI_EmailInsight",
+    "audience": "RPT_UI_AudiencePeriod",
+    "acquisition": "RPT_UI_AcquisitionPeriod",
+    "engagement": "RPT_UI_EngagementPeriod",
+    "rankings": "RPT_GA4_CampaignRankings"
+  },
+  "engagementMarkets": [
+    "ALL",
+    "BE",
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IT",
+    "LU",
+    "NL",
+    "NO",
+    "SE"
+  ],
+  "engagementDefinition": "1.0",
+  "markets": {
+    "ALL": "All EMEA",
+    "BE": "Belgium",
+    "CZ": "Czechia",
+    "DE": "Germany",
+    "ES": "Spain",
+    "FR": "France",
+    "GB": "UK",
+    "IT": "Italy",
+    "LU": "Luxembourg",
+    "NL": "Netherlands",
+    "NO": "Norway",
+    "SE": "Sweden",
+    "SK": "Slovakia",
+    "UNKNOWN": "Unclassified"
+  },
+  "tiers": {
+    "ALL": "All tiers",
+    "RG": "Gold",
+    "FG": "Five Star",
+    "PC": "Presidents Circle",
+    "PL": "Platinum",
+    "NM": "Not Confirmed",
+    "UNKNOWN": "Unknown tier"
+  },
+  "audiences": {
+    "ALL": "All audiences",
+    "MEMBER": "Members",
+    "NON_MEMBER": "Non-members",
+    "UNKNOWN": "Unclassified"
+  },
+  "stages": {
+    "ALL": "Initial + remail",
+    "PNT": "Initial send",
+    "RM": "Remail",
+    "UNKNOWN": "Unclassified"
+  },
+  "release": "2026.12.13-rc2",
+  "gateway": "https://hertz-reporting-gateway.jarrang-limited.workers.dev",
+  "staleHours": 36,
+  "views": {
+    "overview": {
+      "label": "Overview",
+      "title": "Email overview",
+      "route": "/",
+      "file": "index.html",
+      "area": "EMAIL_BAU",
+      "data": [
+        "email",
+        "insight"
+      ],
+      "rule": "Keep totals available when optional insight groups fail. Missing values leave gaps."
+    },
+    "campaigns": {
+      "label": "Campaigns",
+      "title": "Campaigns",
+      "route": "/campaigns",
+      "file": "campaigns.html",
+      "area": "EMAIL_BAU",
+      "data": [
+        "email",
+        "campaign",
+        "rankings"
+      ],
+      "rule": "Keep send-level GA4 separate from rankings. Never download an incomplete export."
+    },
+    "database": {
+      "label": "Database",
+      "title": "Database",
+      "route": "/database",
+      "file": "database.html",
+      "area": "AUDIENCE",
+      "data": [
+        "audience"
+      ],
+      "rule": "Keep stored and marketable figures separate. Missing splits stay unavailable."
+    },
+    "audience-health": {
+      "label": "Audience health",
+      "title": "Audience health",
+      "route": "/audience-health",
+      "file": "audience-health.html",
+      "area": "ACQUISITION",
+      "data": [
+        "audience",
+        "acquisition"
+      ],
+      "rule": "New stored records include non-marketable records. Reconcile the single CSV total."
+    },
+    "engagement": {
+      "label": "Engagement",
+      "title": "Engagement",
+      "route": "/engagement",
+      "file": "engagement.html",
+      "area": "AUDIENCE",
+      "data": [
+        "engagement"
+      ],
+      "rule": "Count each address once across selected signals. Use only the covered markets."
+    }
+  }
+}

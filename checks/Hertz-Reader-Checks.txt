@@ -1,0 +1,1979 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow"><title>Hertz | Reader checks v2</title>
+<style>body{font:16px/1.5 Arial,sans-serif;max-width:680px;margin:6%;border-top:6px solid #fc0;color:#222}h1{font-size:24px}pre{font:15px/1.5 monospace;background:#f6f6f4;padding:10px 16px;margin:6px 0;white-space:pre-wrap}</style>
+</head><body><h1>Hertz | Reader checks v2</h1>
+<p>RC2 &middot; Sample rows only. Leave this diagnostic unpublished.</p>
+<pre><script runat="server">
+function hertzReader1() {
+var VIEW = "overview";
+var settings = {
+  "dashboard": "HERTZ_EMEA",
+  "definition": "ui_v2",
+  "area": "EMAIL_BAU",
+  "de": {
+    "run": "RPT_UI_Run",
+    "period": "RPT_UI_Period",
+    "email": "RPT_UI_EmailPeriod",
+    "insight": "RPT_UI_EmailInsight"
+  },
+  "markets": [
+    "ALL",
+    "BE",
+    "CZ",
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IT",
+    "LU",
+    "NL",
+    "NO",
+    "SE",
+    "SK"
+  ],
+  "tiers": [
+    "ALL",
+    "RG",
+    "FG",
+    "PC",
+    "PL",
+    "NM",
+    "UNKNOWN"
+  ],
+  "views": [
+    "overview",
+    "campaigns",
+    "database",
+    "audience-health",
+    "engagement"
+  ],
+  "urls": {}
+};
+var steps = [
+{de:"RPT_UI_Run",limit:1,rows:[
+{"RunID":"DEMO","CompletedAt":"2026-12-12 03:00:00","DefinitionVersion":"ui_v2"}
+]},
+{de:"RPT_UI_Period",limit:4,rows:[
+{"PeriodKey":"MONTH2026","PeriodType":"MONTH","CoverageStatus":"COMPLETE","PeriodStart":"2026-12-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"QUARTER2026","PeriodType":"QUARTER","CoverageStatus":"COMPLETE","PeriodStart":"2026-10-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"YTD2026","PeriodType":"YTD","CoverageStatus":"COMPLETE","PeriodStart":"2026-01-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_EmailPeriod",limit:2,rows:[
+{"JobID":10000,"RowNumber":1,"EmailName":"Sample 0","SendDate":"2026-12-01","MarketCode":"FR","AudienceType":"MEMBER","SendStage":"PNT","Sends":100,"Delivered":99,"Bounces":1,"UniqueOpens":40,"UniqueClicks":6,"Unsubscribes":0,"Complaints":0,"GA4MatchStatus":"MATCHED","GA4Sessions":350,"GA4EngagedSessions":245,"GA4Views":826,"GA4Transactions":3,"GA4PurchaseRevenue":1250.59,"GA4EcommercePurchases":4,"GA4KeyEvents":3.5,"CampaignCount":2,"CampaignPageCount":1}
+]},
+{de:"RPT_UI_EmailPeriod",limit:33,rows:[
+{"JobID":10000,"RowNumber":1,"EmailName":"Sample 0","SendDate":"2026-12-01","MarketCode":"FR","AudienceType":"MEMBER","SendStage":"PNT","Sends":100,"Delivered":99,"Bounces":1,"UniqueOpens":40,"UniqueClicks":1,"Unsubscribes":0,"Complaints":0,"GA4MatchStatus":"MATCHED","GA4Sessions":350,"GA4EngagedSessions":245,"GA4Views":826,"GA4Transactions":3,"GA4PurchaseRevenue":1250.59,"GA4EcommercePurchases":4,"GA4KeyEvents":3.5,"BucketDate":"2026-12-01"},
+{"JobID":10000,"RowNumber":1,"EmailName":"Sample 0","SendDate":"2026-12-01","MarketCode":"FR","AudienceType":"MEMBER","SendStage":"PNT","Sends":100,"Delivered":99,"Bounces":1,"UniqueOpens":40,"UniqueClicks":0,"Unsubscribes":0,"Complaints":0,"GA4MatchStatus":"MATCHED","GA4Sessions":350,"GA4EngagedSessions":245,"GA4Views":826,"GA4Transactions":3,"GA4PurchaseRevenue":1250.59,"GA4EcommercePurchases":4,"GA4KeyEvents":3.5,"BucketDate":"2026-12-03"},
+{"JobID":10000,"RowNumber":1,"EmailName":"Sample 0","SendDate":"2026-12-01","MarketCode":"FR","AudienceType":"MEMBER","SendStage":"PNT","Sends":100,"Delivered":99,"Bounces":1,"UniqueOpens":40,"UniqueClicks":4,"Unsubscribes":0,"Complaints":0,"GA4MatchStatus":"MATCHED","GA4Sessions":350,"GA4EngagedSessions":245,"GA4Views":826,"GA4Transactions":3,"GA4PurchaseRevenue":1250.59,"GA4EcommercePurchases":4,"GA4KeyEvents":3.5,"BucketDate":"2026-12-04"}
+]},
+{de:"RPT_UI_EmailInsight",limit:13,rows:[
+{"JobID":1,"SendStage":"PNT","Sends":100,"Delivered":99,"UniqueOpens":40,"UniqueClicks":6,"GA4MatchStatus":"MATCHED","GA4PurchaseRevenue":1250.59,"RowKey":"TOP:1","RowType":"TOP_SEND","SortOrder":1},
+{"JobID":2,"SendStage":"PNT","Sends":100,"Delivered":99,"UniqueOpens":40,"UniqueClicks":6,"GA4MatchStatus":"MATCHED","GA4PurchaseRevenue":1250.59,"RowKey":"TOP:2","RowType":"TOP_SEND","SortOrder":2},
+{"JobID":10000,"SendStage":"PNT","Sends":100,"Delivered":99,"UniqueOpens":40,"UniqueClicks":6,"GA4MatchStatus":"MATCHED","GA4PurchaseRevenue":1250.59,"RowKey":"STAGE:PNT","RowType":"STAGE","SortOrder":6},
+{"JobID":10000,"SendStage":"RM","Sends":100,"Delivered":99,"UniqueOpens":40,"UniqueClicks":6,"GA4MatchStatus":"MATCHED","GA4PurchaseRevenue":1250.59,"RowKey":"STAGE:RM","RowType":"STAGE","SortOrder":7},
+{"JobID":1,"SendStage":"PNT","Sends":100,"Delivered":99,"UniqueOpens":40,"UniqueClicks":6,"GA4MatchStatus":"MATCHED","GA4PurchaseRevenue":1250.59,"RowKey":"REVENUE:1","RowType":"TOP_GA4","SortOrder":8},
+{"JobID":2,"SendStage":"PNT","Sends":100,"Delivered":99,"UniqueOpens":40,"UniqueClicks":6,"GA4MatchStatus":"MATCHED","GA4PurchaseRevenue":1250.59,"RowKey":"REVENUE:2","RowType":"TOP_GA4","SortOrder":9},
+{"JobID":null,"SendStage":"PNT","Sends":100,"Delivered":99,"UniqueOpens":40,"UniqueClicks":6,"GA4MatchStatus":"MATCHED","GA4PurchaseRevenue":1250.59,"RowKey":"REVENUE:3","RowType":"TOP_GA4","SortOrder":10},
+{"JobID":null,"SendStage":"PNT","Sends":100,"Delivered":99,"UniqueOpens":40,"UniqueClicks":6,"GA4MatchStatus":"MATCHED","GA4PurchaseRevenue":1250.59,"RowKey":"REVENUE:4","RowType":"TOP_GA4","SortOrder":11},
+{"JobID":null,"SendStage":"PNT","Sends":100,"Delivered":99,"UniqueOpens":40,"UniqueClicks":6,"GA4MatchStatus":"MATCHED","GA4PurchaseRevenue":1250.59,"RowKey":"REVENUE:5","RowType":"TOP_GA4","SortOrder":12}
+]}
+];
+var trace = [];
+var invalidRead = [];
+function useSample(de, limit) {
+  var item = steps[trace.length];
+  trace.push(de);
+  if (!item || item.de !== de || item.limit !== limit) {
+    invalidRead.push(1);
+    throw new Error("INVALID_SAMPLE_READ");
+  }
+  return item.rows;
+}
+function noFilter() { return ""; }
+function unchanged(value) { return value; }
+var fixture = {param:noFilter, date:unchanged, timestamp:unchanged, read:useSample};
+function loadHertzReport(adapter, config, page, authorised) {
+  /* Shared reader / lookups */
+  // Helpers inside loadHertzReport. Only the SFMC adapter or a local fixture may supply rows.
+  function fail(code) {
+    throw new Error(code);
+  }
+  if (!authorised) {
+    fail('ACCESS_REQUIRED');
+  }
+  if (page !== VIEW) fail('INVALID_VIEW');
+
+  // Only the local test adapter implements issue(). The report never carries internal errors.
+  function note(section, reason) {
+    if (typeof adapter.issue === 'function') adapter.issue(section, reason);
+  }
+
+  function choice(name, values, fallback) {
+    var value = String(adapter.param(name) || '').toUpperCase(),
+      i;
+    for (i = 0; i < values.length; i++) {
+      if (value === values[i]) {
+        return value;
+      }
+    }
+    return fallback;
+  }
+
+  function read(de, limit, order, filters) {
+    var result = adapter.read(de, limit, order, filters) || [];
+    if (result.length > limit) {
+      fail('ROW_BUDGET');
+    }
+    return result;
+  }
+
+  /* Shared reader / published-run */
+  // A partially built refresh may coexist with the last published run.
+  // Validate the definition of the latest READY run before looking up its periods.
+  var latest = read(config.de.run, 1, 'CompletedAt DESC, RunID DESC', [['DashboardKey', config.dashboard], ['Status', 'READY']]);
+  if (latest.length !== 1) {
+    fail('NO_READY_RUN');
+  }
+
+  var run = latest[0];
+  if (String(run.DefinitionVersion) !== config.definition) {
+    fail('DEFINITION_MISMATCH');
+  }
+
+  var runID = String(run.RunID);
+  var area = config.area;
+  var periods = read(config.de.period, 4, 'PeriodStart DESC, PeriodKey ASC', [['RunID', runID], ['Area', area]]);
+  if (periods.length !== 3) {
+    fail('PERIODS_UNAVAILABLE');
+  }
+
+  /* Shared reader / report-period */
+  // Read the requested window. Scope every prepared read by this run, period and filter key.
+  function one(de, order, filters) {
+    var rows = read(de, 2, order, filters);
+    if (rows.length !== 1) {
+      fail('DATA_UNAVAILABLE');
+    }
+    return rows[0];
+  }
+
+  function count(value) {
+    if (value === null || value === undefined || String(value) === '') {
+      return null;
+    }
+    var n = Number(value);
+    if (!isFinite(n) || n < 0 || n > 9007199254740991 || Math.floor(n) !== n) {
+      fail('INVALID_COUNT');
+    }
+    return n;
+  }
+
+  function requiredCount(value) {
+    var n = count(value);
+    if (n === null) {
+      fail('DATA_UNAVAILABLE');
+    }
+    return n;
+  }
+
+  function date(value) {
+    return value === null || value === undefined || String(value) === '' ? null : adapter.date(value);
+  }
+
+  function transform(rows, fn) {
+    var result = [],
+      i;
+    for (i = 0; i < rows.length; i++) {
+      result.push(fn(rows[i]));
+    }
+    return result;
+  }
+
+  var selectedType = choice('period', ['MONTH', 'QUARTER', 'YTD'], 'MONTH'),
+    selected = null,
+    seen = {},
+    periodOptions = [],
+    i;
+  for (i = 0; i < periods.length; i++) {
+    var row = periods[i],
+      type = String(row.PeriodType);
+    if (type !== 'MONTH' && type !== 'QUARTER' && type !== 'YTD' || seen[type]) {
+      fail('INVALID_PERIODS');
+    }
+    seen[type] = true;
+    periodOptions.push({
+      PeriodKey: String(row.PeriodKey),
+      PeriodType: type,
+      PeriodStart: date(row.PeriodStart),
+      DataThrough: date(row.DataThrough)
+    });
+    if (type === selectedType) {
+      selected = row;
+    }
+  }
+  if (!selected || String(selected.CoverageStatus) !== 'COMPLETE') {
+    fail('PERIOD_UNAVAILABLE');
+  }
+
+  function periodRow(row) {
+    return {
+      PeriodKey: String(row.PeriodKey),
+      PeriodType: String(row.PeriodType),
+      PeriodStart: date(row.PeriodStart),
+      PeriodEndExclusive: date(row.PeriodEndExclusive),
+      DataThrough: date(row.DataThrough),
+      ClosingSnapshotDate: date(row.ClosingSnapshotDate)
+    };
+  }
+
+  var market = choice('market', config.markets, 'ALL'),
+    audience = choice('audience', ['ALL', 'MEMBER', 'NON_MEMBER'], 'ALL');
+  var stage = area === 'EMAIL_BAU' ? choice('stage', ['ALL', 'PNT', 'RM'], 'ALL') : 'ALL';
+  var tier = page === 'database' && audience !== 'NON_MEMBER' ? choice('tier', config.tiers, 'ALL') : 'ALL';
+  var payload = {
+    ok: true,
+    mode: 'live',
+    page: page,
+    run: {
+      RunID: runID,
+      CompletedAtISO: adapter.timestamp(run.CompletedAt)
+    },
+    periods: periodOptions,
+    period: periodRow(selected),
+    filters: {
+      period: selectedType,
+      market: market,
+      audience: audience,
+      stage: stage,
+      tier: tier
+    },
+    urls: config.urls,
+    pageSize: 25
+  };
+  var periodKey = String(selected.PeriodKey);
+
+  function scoped(scope, extra) {
+    return [['RunID', runID], ['PeriodKey', periodKey], ['ScopeKey', scope]].concat(extra || []);
+  }
+
+  /* Shared reader / email */
+  // Warehouse counts stay strict. A malformed optional GA4 field affects that field only.
+  function decimalMetric(value, allowNegative) {
+    if (value === null || value === undefined || String(value) === '') {
+      return null;
+    }
+    var n = Number(value);
+    if (!isFinite(n) || Math.abs(n) > 9007199254740991 || !allowNegative && n < 0) {
+      fail('INVALID_GA4_METRIC');
+    }
+    return n;
+  }
+
+  var metricFields = ['Sends', 'Delivered', 'UniqueOpens', 'UniqueClicks', 'Unsubscribes', 'Bounces', 'Complaints'];
+
+  function metrics(row) {
+    var out = {},
+      i;
+    for (i = 0; i < metricFields.length; i++) {
+      out[metricFields[i]] = count(row[metricFields[i]]);
+    }
+    return out;
+  }
+
+  function campaignRow(r) {
+    var m = metrics(r);
+    m.JobID = requiredCount(r.JobID);
+    m.EmailName = String(r.EmailName || '');
+    m.SendDate = date(r.SendDate);
+    m.MarketCode = String(r.MarketCode || 'UNKNOWN');
+    m.AudienceType = String(r.AudienceType || 'UNKNOWN');
+    m.SendStage = String(r.SendStage || 'UNKNOWN');
+    // Keep SFMC counts and identifiers strict. Optional GA4 fields fail individually.
+    var status = 'UNAVAILABLE';
+    try {
+      status = String(r.GA4MatchStatus || 'NO_DATA');
+    } catch (missingStatus) {}
+    if (status !== 'MATCHED' && status !== 'PARTIAL' && status !== 'NO_DATA' && status !== 'MULTI_JOB') status = 'UNAVAILABLE';
+    m.GA4MatchStatus = status;
+    if (status === 'MATCHED' || status === 'PARTIAL') {
+      var fields = [
+        'GA4Sessions',
+        'GA4EngagedSessions',
+        'GA4Views',
+        'GA4Transactions',
+        'GA4PurchaseRevenue',
+        'GA4EcommercePurchases',
+        'GA4KeyEvents'
+      ];
+      for (var f = 0; f < fields.length; f++) {
+        var field = fields[f];
+        try {
+          var raw = r[field];
+          if (raw !== null &&
+            raw !== undefined &&
+            String(raw) !== '' &&
+            !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(String(raw))) {
+            fail('INVALID_GA4_METRIC');
+          }
+          m[field] = field === 'GA4KeyEvents' || field === 'GA4PurchaseRevenue' ? decimalMetric(raw, field === 'GA4PurchaseRevenue') : count(raw);
+        } catch (invalidGa4Field) {
+          m[field] = null;
+          m.GA4InvalidMetric = true;
+        }
+      }
+    }
+    return m;
+  }
+
+  // All send eligibility decisions belong to staging activity 030.
+  var emailScope = 'M=' + market + '|A=' + audience + '|K=BAU|S=' + stage;
+  var total = one(config.de.email, 'RowKey ASC', scoped(emailScope, [['RowKey', 'TOTAL']]));
+  payload.total = metrics(total);
+  payload.total.CampaignCount = requiredCount(total.CampaignCount);
+
+  /* Email overview / prepared data */
+  // Activity 065 ranks up to five sends, compares two stages and pads five revenue slots.
+  // Activity 030 excludes test sends. A small audience is never grounds for exclusion here.
+  // Each panel owns its validation and publishes only a complete group.
+
+  // The ordered lookup already supplies the order within each group.
+  function clickInsights(rows, expected) {
+    var result = [],
+      seen = {},
+      i,
+      r,
+      send,
+      id;
+    if (rows.length !== expected) {
+      fail('INVALID_CLICK_COUNT');
+    }
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      if (String(r.RowKey) !== 'TOP:' + (i + 1) || requiredCount(r.SortOrder) !== i + 1) {
+        fail('INVALID_CLICK_RANK');
+      }
+      send = campaignRow(r);
+      id = 'J:' + String(send.JobID);
+      if (seen[id]) {
+        fail('DUPLICATE_CLICK_JOB');
+      }
+      seen[id] = true;
+      result.push(send);
+    }
+    return result;
+  }
+
+  function stageInsights(rows) {
+    var result = [],
+      i,
+      r,
+      key,
+      values;
+    if (rows.length !== 2) {
+      fail('INVALID_STAGE_COUNT');
+    }
+    for (i = 0; i < 2; i++) {
+      r = rows[i];
+      key = i === 0 ? 'PNT' : 'RM';
+      if (String(r.RowKey) !== 'STAGE:' + key || String(r.SendStage) !== key || requiredCount(r.SortOrder) !== 6 + i) {
+        fail('INVALID_STAGE');
+      }
+      values = metrics(r);
+      values.SendStage = key;
+      result.push(values);
+    }
+    return result;
+  }
+
+  function revenueInsights(rows) {
+    var result = [],
+      seen = {},
+      empty = false,
+      i,
+      r,
+      send,
+      id;
+    if (rows.length !== 5) {
+      fail('INVALID_REVENUE_COUNT');
+    }
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      if (String(r.RowKey) !== 'REVENUE:' + (i + 1) || requiredCount(r.SortOrder) !== 8 + i) {
+        fail('INVALID_REVENUE_RANK');
+      }
+      // The automation pads the end of a short ranking with empty jobs.
+      if (r.JobID === null || r.JobID === undefined || String(r.JobID) === '') {
+        empty = true;
+        continue;
+      }
+      if (empty) {
+        fail('INVALID_REVENUE_GAP');
+      }
+      send = campaignRow(r);
+      id = 'J:' + String(send.JobID);
+      if (seen[id] || !(send.GA4PurchaseRevenue > 0) || send.GA4MatchStatus !== 'MATCHED' && send.GA4MatchStatus !== 'PARTIAL') {
+        fail('INVALID_REVENUE_JOB');
+      }
+      seen[id] = true;
+      result.push(send);
+    }
+    return result;
+  }
+
+  function loadOverviewInsights(out, scope) {
+    out.topCampaigns = [];
+    out.topCampaignsAvailable = false;
+    out.stageTotals = [];
+    out.stageComparisonAvailable = false;
+    out.topRevenue = [];
+    out.topRevenueAvailable = false;
+    var prepared,
+      clicks = [],
+      stages = [],
+      revenue = [],
+      i,
+      r,
+      type,
+      key;
+    try {
+      // Up to 5 clicks, 2 stages and 5 revenue slots, plus one overflow row.
+      prepared = read(config.de.insight, 13, 'SortOrder ASC', scoped(scope));
+    } catch (readError) {
+      note('insights.lookup', 'LOOKUP_FAILED');
+      return;
+    }
+    for (i = 0; i < prepared.length; i++) {
+      try {
+        r = prepared[i];
+        if (!r) {
+          continue;
+        }
+        type = String(r.RowType);
+        key = String(r.RowKey);
+        // A mislabelled row must not displace a valid row in another group.
+        if (type === 'TOP_SEND' && key.indexOf('TOP:') === 0) {
+          clicks.push(r);
+        } else if (type === 'STAGE' && key.indexOf('STAGE:') === 0) {
+          stages.push(r);
+        } else if (type === 'TOP_GA4' && key.indexOf('REVENUE:') === 0) {
+          revenue.push(r);
+        }
+      } catch (unreadableRow) {
+        // The affected group must still meet its exact count and key checks.
+      }
+    }
+    try {
+      out.topCampaigns = clickInsights(clicks, Math.min(5, out.total.CampaignCount));
+      out.topCampaignsAvailable = true;
+    } catch (clickError) {
+      note('insights.clicks', 'INVALID_CLICKS');
+      out.topCampaignsAvailable = false;
+    }
+    try {
+      out.stageTotals = stageInsights(stages);
+      out.stageComparisonAvailable = true;
+    } catch (stageError) {
+      note('insights.stages', 'INVALID_STAGES');
+      out.stageComparisonAvailable = false;
+    }
+    try {
+      out.topRevenue = revenueInsights(revenue);
+      out.topRevenueAvailable = true;
+    } catch (revenueError) {
+      note('insights.revenue', 'INVALID_REVENUE');
+      out.topRevenueAvailable = false;
+    }
+  }
+
+  var trendType = selectedType === 'MONTH' ? 'DAY' : 'MONTH';
+  var trend = read(config.de.email, 33, 'BucketDate ASC', scoped(emailScope, [['RowType', trendType]]));
+  if (trend.length > (trendType === 'DAY' ? 31 : 12)) {
+    fail('ROW_BUDGET');
+  }
+  payload.trend = transform(trend, function (r) {
+    var m = metrics(r);
+    m.BucketDate = date(r.BucketDate);
+    return m;
+  });
+  loadOverviewInsights(payload, emailScope);
+
+  return payload;
+}
+try {
+  var data = loadHertzReport(fixture, settings, VIEW, true);
+  if (invalidRead.length || trace.length !== steps.length) return "CHECK | overview | sample reads " + trace.length + " of " + steps.length;
+  if (data.ok && data.total.Delivered === 99 && data.topCampaigns.length === 2 && data.topRevenue.length === 2 && data.stageTotals.length === 2) return "PASS | overview";
+  return "CHECK | overview | figures";
+} catch (readerError) {
+  return "CHECK | overview | reader after " + trace.length + " of " + steps.length + " sample reads";
+}
+}
+try {
+  Platform.Response.Write(hertzReader1());
+} catch (setupError1) {
+  Platform.Response.Write("CHECK | overview | setup or output");
+}
+</script></pre>
+<pre><script runat="server">
+function hertzReader2() {
+var VIEW = "campaigns";
+var settings = {
+  "dashboard": "HERTZ_EMEA",
+  "definition": "ui_v2",
+  "area": "EMAIL_BAU",
+  "de": {
+    "run": "RPT_UI_Run",
+    "period": "RPT_UI_Period",
+    "email": "RPT_UI_EmailPeriod",
+    "campaign": "RPT_UI_Campaign",
+    "rankings": "RPT_GA4_CampaignRankings"
+  },
+  "markets": [
+    "ALL",
+    "BE",
+    "CZ",
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IT",
+    "LU",
+    "NL",
+    "NO",
+    "SE",
+    "SK"
+  ],
+  "tiers": [
+    "ALL",
+    "RG",
+    "FG",
+    "PC",
+    "PL",
+    "NM",
+    "UNKNOWN"
+  ],
+  "views": [
+    "overview",
+    "campaigns",
+    "database",
+    "audience-health",
+    "engagement"
+  ],
+  "urls": {}
+};
+var steps = [
+{de:"RPT_UI_Run",limit:1,rows:[
+{"RunID":"DEMO","CompletedAt":"2026-12-12 03:00:00","DefinitionVersion":"ui_v2"}
+]},
+{de:"RPT_UI_Period",limit:4,rows:[
+{"PeriodKey":"MONTH2026","PeriodType":"MONTH","CoverageStatus":"COMPLETE","PeriodStart":"2026-12-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"QUARTER2026","PeriodType":"QUARTER","CoverageStatus":"COMPLETE","PeriodStart":"2026-10-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"YTD2026","PeriodType":"YTD","CoverageStatus":"COMPLETE","PeriodStart":"2026-01-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_EmailPeriod",limit:2,rows:[
+{"JobID":10000,"RowNumber":1,"EmailName":"Sample 0","SendDate":"2026-12-01","MarketCode":"FR","AudienceType":"MEMBER","SendStage":"PNT","Sends":100,"Delivered":99,"Bounces":1,"UniqueOpens":40,"UniqueClicks":6,"Unsubscribes":0,"Complaints":0,"GA4MatchStatus":"MATCHED","GA4Sessions":350,"GA4EngagedSessions":245,"GA4Views":826,"GA4Transactions":3,"GA4PurchaseRevenue":1250.59,"GA4EcommercePurchases":4,"GA4KeyEvents":3.5,"CampaignCount":2,"CampaignPageCount":1}
+]},
+{de:"RPT_UI_Campaign",limit:26,rows:[
+{"JobID":10000,"RowNumber":1,"EmailName":"Sample 0","SendDate":"2026-12-01","MarketCode":"FR","AudienceType":"MEMBER","SendStage":"PNT","Sends":100,"Delivered":99,"Bounces":1,"UniqueOpens":40,"UniqueClicks":6,"Unsubscribes":0,"Complaints":0,"GA4MatchStatus":"MATCHED","GA4Sessions":350,"GA4EngagedSessions":245,"GA4Views":826,"GA4Transactions":3,"GA4PurchaseRevenue":1250.59,"GA4EcommercePurchases":4,"GA4KeyEvents":3.5},
+{"JobID":10001,"RowNumber":2,"EmailName":"Sample 1","SendDate":"2026-12-01","MarketCode":"FR","AudienceType":"MEMBER","SendStage":"PNT","Sends":100,"Delivered":99,"Bounces":1,"UniqueOpens":40,"UniqueClicks":6,"Unsubscribes":0,"Complaints":0,"GA4MatchStatus":"PARTIAL","GA4Sessions":350,"GA4EngagedSessions":245,"GA4Views":826,"GA4Transactions":3,"GA4PurchaseRevenue":"-14.35","GA4EcommercePurchases":4,"GA4KeyEvents":"3.128911"}
+]}
+];
+var trace = [];
+var invalidRead = [];
+function useSample(de, limit) {
+  var item = steps[trace.length];
+  trace.push(de);
+  if (!item || item.de !== de || item.limit !== limit) {
+    invalidRead.push(1);
+    throw new Error("INVALID_SAMPLE_READ");
+  }
+  return item.rows;
+}
+function noFilter() { return ""; }
+function unchanged(value) { return value; }
+var fixture = {param:noFilter, date:unchanged, timestamp:unchanged, read:useSample};
+function loadHertzReport(adapter, config, page, authorised) {
+  /* Shared reader / lookups */
+  // Helpers inside loadHertzReport. Only the SFMC adapter or a local fixture may supply rows.
+  function fail(code) {
+    throw new Error(code);
+  }
+  if (!authorised) {
+    fail('ACCESS_REQUIRED');
+  }
+  if (page !== VIEW) fail('INVALID_VIEW');
+
+  // Only the local test adapter implements issue(). The report never carries internal errors.
+  function note(section, reason) {
+    if (typeof adapter.issue === 'function') adapter.issue(section, reason);
+  }
+
+  function choice(name, values, fallback) {
+    var value = String(adapter.param(name) || '').toUpperCase(),
+      i;
+    for (i = 0; i < values.length; i++) {
+      if (value === values[i]) {
+        return value;
+      }
+    }
+    return fallback;
+  }
+
+  function read(de, limit, order, filters) {
+    var result = adapter.read(de, limit, order, filters) || [];
+    if (result.length > limit) {
+      fail('ROW_BUDGET');
+    }
+    return result;
+  }
+
+  /* Shared reader / published-run */
+  // A partially built refresh may coexist with the last published run.
+  // Validate the definition of the latest READY run before looking up its periods.
+  var latest = read(config.de.run, 1, 'CompletedAt DESC, RunID DESC', [['DashboardKey', config.dashboard], ['Status', 'READY']]);
+  if (latest.length !== 1) {
+    fail('NO_READY_RUN');
+  }
+
+  var run = latest[0];
+  if (String(run.DefinitionVersion) !== config.definition) {
+    fail('DEFINITION_MISMATCH');
+  }
+
+  var runID = String(run.RunID);
+  var area = config.area;
+  var periods = read(config.de.period, 4, 'PeriodStart DESC, PeriodKey ASC', [['RunID', runID], ['Area', area]]);
+  if (periods.length !== 3) {
+    fail('PERIODS_UNAVAILABLE');
+  }
+
+  /* Shared reader / report-period */
+  // Read the requested window. Scope every prepared read by this run, period and filter key.
+  function one(de, order, filters) {
+    var rows = read(de, 2, order, filters);
+    if (rows.length !== 1) {
+      fail('DATA_UNAVAILABLE');
+    }
+    return rows[0];
+  }
+
+  function count(value) {
+    if (value === null || value === undefined || String(value) === '') {
+      return null;
+    }
+    var n = Number(value);
+    if (!isFinite(n) || n < 0 || n > 9007199254740991 || Math.floor(n) !== n) {
+      fail('INVALID_COUNT');
+    }
+    return n;
+  }
+
+  function requiredCount(value) {
+    var n = count(value);
+    if (n === null) {
+      fail('DATA_UNAVAILABLE');
+    }
+    return n;
+  }
+
+  function date(value) {
+    return value === null || value === undefined || String(value) === '' ? null : adapter.date(value);
+  }
+
+  function transform(rows, fn) {
+    var result = [],
+      i;
+    for (i = 0; i < rows.length; i++) {
+      result.push(fn(rows[i]));
+    }
+    return result;
+  }
+
+  var selectedType = choice('period', ['MONTH', 'QUARTER', 'YTD'], 'MONTH'),
+    selected = null,
+    seen = {},
+    periodOptions = [],
+    i;
+  for (i = 0; i < periods.length; i++) {
+    var row = periods[i],
+      type = String(row.PeriodType);
+    if (type !== 'MONTH' && type !== 'QUARTER' && type !== 'YTD' || seen[type]) {
+      fail('INVALID_PERIODS');
+    }
+    seen[type] = true;
+    periodOptions.push({
+      PeriodKey: String(row.PeriodKey),
+      PeriodType: type,
+      PeriodStart: date(row.PeriodStart),
+      DataThrough: date(row.DataThrough)
+    });
+    if (type === selectedType) {
+      selected = row;
+    }
+  }
+  if (!selected || String(selected.CoverageStatus) !== 'COMPLETE') {
+    fail('PERIOD_UNAVAILABLE');
+  }
+
+  function periodRow(row) {
+    return {
+      PeriodKey: String(row.PeriodKey),
+      PeriodType: String(row.PeriodType),
+      PeriodStart: date(row.PeriodStart),
+      PeriodEndExclusive: date(row.PeriodEndExclusive),
+      DataThrough: date(row.DataThrough),
+      ClosingSnapshotDate: date(row.ClosingSnapshotDate)
+    };
+  }
+
+  var market = choice('market', config.markets, 'ALL'),
+    audience = choice('audience', ['ALL', 'MEMBER', 'NON_MEMBER'], 'ALL');
+  var stage = area === 'EMAIL_BAU' ? choice('stage', ['ALL', 'PNT', 'RM'], 'ALL') : 'ALL';
+  var tier = page === 'database' && audience !== 'NON_MEMBER' ? choice('tier', config.tiers, 'ALL') : 'ALL';
+  var payload = {
+    ok: true,
+    mode: 'live',
+    page: page,
+    run: {
+      RunID: runID,
+      CompletedAtISO: adapter.timestamp(run.CompletedAt)
+    },
+    periods: periodOptions,
+    period: periodRow(selected),
+    filters: {
+      period: selectedType,
+      market: market,
+      audience: audience,
+      stage: stage,
+      tier: tier
+    },
+    urls: config.urls,
+    pageSize: 25
+  };
+  var periodKey = String(selected.PeriodKey);
+
+  function scoped(scope, extra) {
+    return [['RunID', runID], ['PeriodKey', periodKey], ['ScopeKey', scope]].concat(extra || []);
+  }
+
+  /* Shared reader / pagination */
+  // Activity 060 and source pagination use 25 rows. Fetch one extra to detect overflow.
+
+  // Keep PageNumber, RowNumber and the browser's all-page export checks in step.
+  function pageNumber(total) {
+    var raw = String(adapter.param('page') || '1'),
+      n = /^[1-9][0-9]{0,6}$/.test(raw) ? Number(raw) : 1;
+    return Math.min(n, Math.max(1, Math.ceil(total / 25)));
+  }
+
+  function pageRows(de, scope, type, total) {
+    var n = pageNumber(total),
+      rows = [],
+      filters = [['PageNumber', n]];
+    if (type) {
+      filters.push(['RowType', type]);
+    }
+    if (total > 0) {
+      rows = read(de, 26, 'RowNumber ASC', scoped(scope, filters));
+    }
+    var expected = Math.min(25, Math.max(0, total - (n - 1) * 25));
+    if (rows.length !== expected) {
+      fail('PAGE_UNAVAILABLE');
+    }
+    for (var j = 0; j < rows.length; j++) {
+      if (requiredCount(rows[j].RowNumber) !== (n - 1) * 25 + j + 1) {
+        fail('INVALID_PAGE');
+      }
+    }
+    payload.pagination = {
+      page: n,
+      pages: Math.max(1, Math.ceil(total / 25)),
+      total: total
+    };
+    return rows;
+  }
+
+  /* Shared reader / email */
+  // Warehouse counts stay strict. A malformed optional GA4 field affects that field only.
+  function decimalMetric(value, allowNegative) {
+    if (value === null || value === undefined || String(value) === '') {
+      return null;
+    }
+    var n = Number(value);
+    if (!isFinite(n) || Math.abs(n) > 9007199254740991 || !allowNegative && n < 0) {
+      fail('INVALID_GA4_METRIC');
+    }
+    return n;
+  }
+
+  var metricFields = ['Sends', 'Delivered', 'UniqueOpens', 'UniqueClicks', 'Unsubscribes', 'Bounces', 'Complaints'];
+
+  function metrics(row) {
+    var out = {},
+      i;
+    for (i = 0; i < metricFields.length; i++) {
+      out[metricFields[i]] = count(row[metricFields[i]]);
+    }
+    return out;
+  }
+
+  function campaignRow(r) {
+    var m = metrics(r);
+    m.JobID = requiredCount(r.JobID);
+    m.EmailName = String(r.EmailName || '');
+    m.SendDate = date(r.SendDate);
+    m.MarketCode = String(r.MarketCode || 'UNKNOWN');
+    m.AudienceType = String(r.AudienceType || 'UNKNOWN');
+    m.SendStage = String(r.SendStage || 'UNKNOWN');
+    // Keep SFMC counts and identifiers strict. Optional GA4 fields fail individually.
+    var status = 'UNAVAILABLE';
+    try {
+      status = String(r.GA4MatchStatus || 'NO_DATA');
+    } catch (missingStatus) {}
+    if (status !== 'MATCHED' && status !== 'PARTIAL' && status !== 'NO_DATA' && status !== 'MULTI_JOB') status = 'UNAVAILABLE';
+    m.GA4MatchStatus = status;
+    if (status === 'MATCHED' || status === 'PARTIAL') {
+      var fields = [
+        'GA4Sessions',
+        'GA4EngagedSessions',
+        'GA4Views',
+        'GA4Transactions',
+        'GA4PurchaseRevenue',
+        'GA4EcommercePurchases',
+        'GA4KeyEvents'
+      ];
+      for (var f = 0; f < fields.length; f++) {
+        var field = fields[f];
+        try {
+          var raw = r[field];
+          if (raw !== null &&
+            raw !== undefined &&
+            String(raw) !== '' &&
+            !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(String(raw))) {
+            fail('INVALID_GA4_METRIC');
+          }
+          m[field] = field === 'GA4KeyEvents' || field === 'GA4PurchaseRevenue' ? decimalMetric(raw, field === 'GA4PurchaseRevenue') : count(raw);
+        } catch (invalidGa4Field) {
+          m[field] = null;
+          m.GA4InvalidMetric = true;
+        }
+      }
+    }
+    return m;
+  }
+
+  // All send eligibility decisions belong to staging activity 030.
+  var emailScope = 'M=' + market + '|A=' + audience + '|K=BAU|S=' + stage;
+  var total = one(config.de.email, 'RowKey ASC', scoped(emailScope, [['RowKey', 'TOTAL']]));
+  payload.total = metrics(total);
+  payload.total.CampaignCount = requiredCount(total.CampaignCount);
+
+  /* Campaigns / prepared data */
+  // Activity 060 publishes one ordered page at a time. Run and filters must match the total.
+  if (requiredCount(total.CampaignPageCount) !== Math.ceil(payload.total.CampaignCount / 25)) {
+    fail('INVALID_PAGE_COUNT');
+  }
+  payload.campaigns = transform(pageRows(config.de.campaign, emailScope, null, payload.total.CampaignCount), campaignRow);
+
+  return payload;
+}
+try {
+  var data = loadHertzReport(fixture, settings, VIEW, true);
+  if (invalidRead.length || trace.length !== steps.length) return "CHECK | campaigns | sample reads " + trace.length + " of " + steps.length;
+  if (data.ok && data.campaigns.length === 2 && data.campaigns[1].GA4PurchaseRevenue === -14.35) return "PASS | campaigns";
+  return "CHECK | campaigns | figures";
+} catch (readerError) {
+  return "CHECK | campaigns | reader after " + trace.length + " of " + steps.length + " sample reads";
+}
+}
+try {
+  Platform.Response.Write(hertzReader2());
+} catch (setupError2) {
+  Platform.Response.Write("CHECK | campaigns | setup or output");
+}
+</script></pre>
+<pre><script runat="server">
+function hertzReader3() {
+var VIEW = "database";
+var settings = {
+  "dashboard": "HERTZ_EMEA",
+  "definition": "ui_v2",
+  "area": "AUDIENCE",
+  "de": {
+    "run": "RPT_UI_Run",
+    "period": "RPT_UI_Period",
+    "audience": "RPT_UI_AudiencePeriod"
+  },
+  "markets": [
+    "ALL",
+    "BE",
+    "CZ",
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IT",
+    "LU",
+    "NL",
+    "NO",
+    "SE",
+    "SK"
+  ],
+  "tiers": [
+    "ALL",
+    "RG",
+    "FG",
+    "PC",
+    "PL",
+    "NM",
+    "UNKNOWN"
+  ],
+  "views": [
+    "overview",
+    "campaigns",
+    "database",
+    "audience-health",
+    "engagement"
+  ],
+  "urls": {}
+};
+var steps = [
+{de:"RPT_UI_Run",limit:1,rows:[
+{"RunID":"DEMO","CompletedAt":"2026-12-12 03:00:00","DefinitionVersion":"ui_v2"}
+]},
+{de:"RPT_UI_Period",limit:4,rows:[
+{"PeriodKey":"MONTH2026","PeriodType":"MONTH","CoverageStatus":"COMPLETE","PeriodStart":"2026-12-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"QUARTER2026","PeriodType":"QUARTER","CoverageStatus":"COMPLETE","PeriodStart":"2026-10-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"YTD2026","PeriodType":"YTD","CoverageStatus":"COMPLETE","PeriodStart":"2026-01-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_AudiencePeriod",limit:2,rows:[
+{"RowKey":"TOTAL","StoredCount":100,"MemberCount":60,"NonMemberCount":40,"MarketableCount":70,"SnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_AudiencePeriod",limit:13,rows:[
+{"RowKey":"TOTAL","StoredCount":100,"MemberCount":60,"NonMemberCount":40,"MarketableCount":70,"SnapshotDate":"2026-12-12","MarketCode":"FR"}
+]},
+{de:"RPT_UI_AudiencePeriod",limit:7,rows:[
+{"RowKey":"TOTAL","StoredCount":100,"MemberCount":60,"NonMemberCount":40,"MarketableCount":70,"SnapshotDate":"2026-12-12","MembershipTierCode":"RG"}
+]},
+{de:"RPT_UI_AudiencePeriod",limit:13,rows:[
+{"RowKey":"TOTAL","StoredCount":100,"MemberCount":60,"NonMemberCount":40,"MarketableCount":70,"SnapshotDate":"2026-10-01"},
+{"RowKey":"TOTAL","StoredCount":100,"MemberCount":60,"NonMemberCount":40,"MarketableCount":70,"SnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_AudiencePeriod",limit:2,rows:[
+{"RowKey":"TOTAL","StoredCount":100,"MemberCount":60,"NonMemberCount":40,"MarketableCount":45,"SnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_AudiencePeriod",limit:2,rows:[
+{"RowKey":"TOTAL","StoredCount":100,"MemberCount":60,"NonMemberCount":40,"MarketableCount":25,"SnapshotDate":"2026-12-12"}
+]}
+];
+var trace = [];
+var invalidRead = [];
+function useSample(de, limit) {
+  var item = steps[trace.length];
+  trace.push(de);
+  if (!item || item.de !== de || item.limit !== limit) {
+    invalidRead.push(1);
+    throw new Error("INVALID_SAMPLE_READ");
+  }
+  return item.rows;
+}
+function noFilter() { return ""; }
+function unchanged(value) { return value; }
+var fixture = {param:noFilter, date:unchanged, timestamp:unchanged, read:useSample};
+function loadHertzReport(adapter, config, page, authorised) {
+  /* Shared reader / lookups */
+  // Helpers inside loadHertzReport. Only the SFMC adapter or a local fixture may supply rows.
+  function fail(code) {
+    throw new Error(code);
+  }
+  if (!authorised) {
+    fail('ACCESS_REQUIRED');
+  }
+  if (page !== VIEW) fail('INVALID_VIEW');
+
+  // Only the local test adapter implements issue(). The report never carries internal errors.
+  function note(section, reason) {
+    if (typeof adapter.issue === 'function') adapter.issue(section, reason);
+  }
+
+  function choice(name, values, fallback) {
+    var value = String(adapter.param(name) || '').toUpperCase(),
+      i;
+    for (i = 0; i < values.length; i++) {
+      if (value === values[i]) {
+        return value;
+      }
+    }
+    return fallback;
+  }
+
+  function read(de, limit, order, filters) {
+    var result = adapter.read(de, limit, order, filters) || [];
+    if (result.length > limit) {
+      fail('ROW_BUDGET');
+    }
+    return result;
+  }
+
+  /* Shared reader / published-run */
+  // A partially built refresh may coexist with the last published run.
+  // Validate the definition of the latest READY run before looking up its periods.
+  var latest = read(config.de.run, 1, 'CompletedAt DESC, RunID DESC', [['DashboardKey', config.dashboard], ['Status', 'READY']]);
+  if (latest.length !== 1) {
+    fail('NO_READY_RUN');
+  }
+
+  var run = latest[0];
+  if (String(run.DefinitionVersion) !== config.definition) {
+    fail('DEFINITION_MISMATCH');
+  }
+
+  var runID = String(run.RunID);
+  var area = config.area;
+  var periods = read(config.de.period, 4, 'PeriodStart DESC, PeriodKey ASC', [['RunID', runID], ['Area', area]]);
+  if (periods.length !== 3) {
+    fail('PERIODS_UNAVAILABLE');
+  }
+
+  /* Shared reader / report-period */
+  // Read the requested window. Scope every prepared read by this run, period and filter key.
+  function one(de, order, filters) {
+    var rows = read(de, 2, order, filters);
+    if (rows.length !== 1) {
+      fail('DATA_UNAVAILABLE');
+    }
+    return rows[0];
+  }
+
+  function count(value) {
+    if (value === null || value === undefined || String(value) === '') {
+      return null;
+    }
+    var n = Number(value);
+    if (!isFinite(n) || n < 0 || n > 9007199254740991 || Math.floor(n) !== n) {
+      fail('INVALID_COUNT');
+    }
+    return n;
+  }
+
+  function requiredCount(value) {
+    var n = count(value);
+    if (n === null) {
+      fail('DATA_UNAVAILABLE');
+    }
+    return n;
+  }
+
+  function date(value) {
+    return value === null || value === undefined || String(value) === '' ? null : adapter.date(value);
+  }
+
+  function transform(rows, fn) {
+    var result = [],
+      i;
+    for (i = 0; i < rows.length; i++) {
+      result.push(fn(rows[i]));
+    }
+    return result;
+  }
+
+  var selectedType = choice('period', ['MONTH', 'QUARTER', 'YTD'], 'MONTH'),
+    selected = null,
+    seen = {},
+    periodOptions = [],
+    i;
+  for (i = 0; i < periods.length; i++) {
+    var row = periods[i],
+      type = String(row.PeriodType);
+    if (type !== 'MONTH' && type !== 'QUARTER' && type !== 'YTD' || seen[type]) {
+      fail('INVALID_PERIODS');
+    }
+    seen[type] = true;
+    periodOptions.push({
+      PeriodKey: String(row.PeriodKey),
+      PeriodType: type,
+      PeriodStart: date(row.PeriodStart),
+      DataThrough: date(row.DataThrough)
+    });
+    if (type === selectedType) {
+      selected = row;
+    }
+  }
+  if (!selected || String(selected.CoverageStatus) !== 'COMPLETE') {
+    fail('PERIOD_UNAVAILABLE');
+  }
+
+  function periodRow(row) {
+    return {
+      PeriodKey: String(row.PeriodKey),
+      PeriodType: String(row.PeriodType),
+      PeriodStart: date(row.PeriodStart),
+      PeriodEndExclusive: date(row.PeriodEndExclusive),
+      DataThrough: date(row.DataThrough),
+      ClosingSnapshotDate: date(row.ClosingSnapshotDate)
+    };
+  }
+
+  var market = choice('market', config.markets, 'ALL'),
+    audience = choice('audience', ['ALL', 'MEMBER', 'NON_MEMBER'], 'ALL');
+  var stage = area === 'EMAIL_BAU' ? choice('stage', ['ALL', 'PNT', 'RM'], 'ALL') : 'ALL';
+  var tier = page === 'database' && audience !== 'NON_MEMBER' ? choice('tier', config.tiers, 'ALL') : 'ALL';
+  var payload = {
+    ok: true,
+    mode: 'live',
+    page: page,
+    run: {
+      RunID: runID,
+      CompletedAtISO: adapter.timestamp(run.CompletedAt)
+    },
+    periods: periodOptions,
+    period: periodRow(selected),
+    filters: {
+      period: selectedType,
+      market: market,
+      audience: audience,
+      stage: stage,
+      tier: tier
+    },
+    urls: config.urls,
+    pageSize: 25
+  };
+  var periodKey = String(selected.PeriodKey);
+
+  function scoped(scope, extra) {
+    return [['RunID', runID], ['PeriodKey', periodKey], ['ScopeKey', scope]].concat(extra || []);
+  }
+
+  /* Shared reader / audience */
+  // Database and Audience Health both use the closing snapshot. Acquisition has a different area.
+  function audienceRow(row) {
+    return {
+      RowKey: String(row.RowKey),
+      MarketCode: String(row.MarketCode || ''),
+      MembershipTierCode: String(row.MembershipTierCode || ''),
+      SnapshotDate: date(row.SnapshotDate),
+      StoredCount: count(row.StoredCount),
+      MemberCount: count(row.MemberCount),
+      NonMemberCount: count(row.NonMemberCount),
+      MarketableCount: count(row.MarketableCount)
+    };
+  }
+  // Acquisition requires the matching audience snapshot from the same period.
+  var ap = page === 'database' ? selected : one(config.de.period, 'PeriodKey ASC', [['RunID', runID], ['Area', 'AUDIENCE'], ['PeriodKey', periodKey]]);
+  if (String(ap.CoverageStatus) !== 'COMPLETE') {
+    fail('AUDIENCE_UNAVAILABLE');
+  }
+  payload.audiencePeriod = periodRow(ap);
+  var audienceScope = 'M=' + market + '|A=' + audience + '|T=' + tier;
+  payload.audienceTotal = audienceRow(one(config.de.audience, 'RowKey ASC', scoped(audienceScope, [['RowKey', 'TOTAL']])));
+
+  /* Database / prepared data */
+  // Stored member counts cannot substitute for missing marketable counts.
+  var marketLimit = config.markets.length - 1;
+  var marketRows = market === 'ALL' ? read(config.de.audience, marketLimit + 1, 'MarketCode ASC', scoped(audienceScope, [['RowType', 'MARKET']])) : [];
+  var tierRows = tier === 'ALL' && audience !== 'NON_MEMBER' ? read(config.de.audience, 7, 'MembershipTierCode ASC', scoped(audienceScope, [['RowType', 'TIER']])) : [];
+  var snapshots = read(config.de.audience, 13, 'SnapshotDate ASC', scoped(audienceScope, [['RowType', 'MONTH']]));
+  if (marketRows.length > marketLimit || tierRows.length > 6 || snapshots.length > 12) {
+    fail('ROW_BUDGET');
+  }
+  payload.markets = transform(marketRows, audienceRow);
+  payload.tiers = transform(tierRows, audienceRow);
+  payload.snapshots = transform(snapshots, audienceRow);
+  /* Composition uses prepared totals from the same published run and period.
+     MemberCount / NonMemberCount on an audience row describe STORED records. */
+  payload.marketableComposition = {
+    MemberCount: null,
+    NonMemberCount: null
+  };
+  if (payload.audienceTotal.MarketableCount !== null) {
+    if (audience === 'NON_MEMBER') {
+      payload.marketableComposition = {
+        MemberCount: 0,
+        NonMemberCount: payload.audienceTotal.MarketableCount
+      };
+    } else if (audience === 'MEMBER' || tier !== 'ALL') {
+      payload.marketableComposition = {
+        MemberCount: payload.audienceTotal.MarketableCount,
+        NonMemberCount: 0
+      };
+    } else if (payload.audienceTotal.MarketableCount === 0) {
+      payload.marketableComposition = {
+        MemberCount: 0,
+        NonMemberCount: 0
+      };
+    } else {
+      try {
+        var memberScope = 'M=' + market + '|A=MEMBER|T=ALL';
+        var nonMemberScope = 'M=' + market + '|A=NON_MEMBER|T=ALL';
+        var marketableMembers = requiredCount(one(config.de.audience, 'RowKey ASC', scoped(memberScope, [['RowKey', 'TOTAL']])).MarketableCount);
+        var marketableNonMembers = requiredCount(one(config.de.audience, 'RowKey ASC', scoped(nonMemberScope, [['RowKey', 'TOTAL']])).MarketableCount);
+        if (marketableMembers + marketableNonMembers !== payload.audienceTotal.MarketableCount) {
+          fail('COMPOSITION_UNAVAILABLE');
+        }
+        payload.marketableComposition = {
+          MemberCount: marketableMembers,
+          NonMemberCount: marketableNonMembers
+        };
+      } catch (compositionError) {
+        note('database.composition', 'COMPOSITION_UNAVAILABLE');
+        /* Missing or inconsistent composition must never become a stored-count fallback. */
+        payload.marketableComposition = {
+          MemberCount: null,
+          NonMemberCount: null
+        };
+      }
+    }
+  }
+
+  return payload;
+}
+try {
+  var data = loadHertzReport(fixture, settings, VIEW, true);
+  if (invalidRead.length || trace.length !== steps.length) return "CHECK | database | sample reads " + trace.length + " of " + steps.length;
+  if (data.ok && data.marketableComposition.MemberCount === 45 && data.marketableComposition.NonMemberCount === 25) return "PASS | database";
+  return "CHECK | database | figures";
+} catch (readerError) {
+  return "CHECK | database | reader after " + trace.length + " of " + steps.length + " sample reads";
+}
+}
+try {
+  Platform.Response.Write(hertzReader3());
+} catch (setupError3) {
+  Platform.Response.Write("CHECK | database | setup or output");
+}
+</script></pre>
+<pre><script runat="server">
+function hertzReader4() {
+var VIEW = "audience-health";
+var settings = {
+  "dashboard": "HERTZ_EMEA",
+  "definition": "ui_v2",
+  "area": "ACQUISITION",
+  "de": {
+    "run": "RPT_UI_Run",
+    "period": "RPT_UI_Period",
+    "audience": "RPT_UI_AudiencePeriod",
+    "acquisition": "RPT_UI_AcquisitionPeriod"
+  },
+  "markets": [
+    "ALL",
+    "BE",
+    "CZ",
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IT",
+    "LU",
+    "NL",
+    "NO",
+    "SE",
+    "SK"
+  ],
+  "tiers": [
+    "ALL",
+    "RG",
+    "FG",
+    "PC",
+    "PL",
+    "NM",
+    "UNKNOWN"
+  ],
+  "views": [
+    "overview",
+    "campaigns",
+    "database",
+    "audience-health",
+    "engagement"
+  ],
+  "urls": {}
+};
+var steps = [
+{de:"RPT_UI_Run",limit:1,rows:[
+{"RunID":"DEMO","CompletedAt":"2026-12-12 03:00:00","DefinitionVersion":"ui_v2"}
+]},
+{de:"RPT_UI_Period",limit:4,rows:[
+{"PeriodKey":"MONTH2026","PeriodType":"MONTH","CoverageStatus":"COMPLETE","PeriodStart":"2026-12-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"QUARTER2026","PeriodType":"QUARTER","CoverageStatus":"COMPLETE","PeriodStart":"2026-10-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"YTD2026","PeriodType":"YTD","CoverageStatus":"COMPLETE","PeriodStart":"2026-01-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_Period",limit:2,rows:[
+{"PeriodKey":"MONTH2026","PeriodType":"MONTH","CoverageStatus":"COMPLETE","PeriodStart":"2026-12-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_AudiencePeriod",limit:2,rows:[
+{"RowKey":"TOTAL","StoredCount":100,"MemberCount":60,"NonMemberCount":40,"MarketableCount":70,"SnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_AcquisitionPeriod",limit:2,rows:[
+{"SourceCount":2,"SubscriberCount":4}
+]},
+{de:"RPT_UI_AcquisitionPeriod",limit:26,rows:[
+{"RowNumber":1,"SourceSystem":"DEMO","SourceCode":"Source 0","SubscriberCount":2},
+{"RowNumber":2,"SourceSystem":"DEMO","SourceCode":"Source 1","SubscriberCount":2}
+]}
+];
+var trace = [];
+var invalidRead = [];
+function useSample(de, limit) {
+  var item = steps[trace.length];
+  trace.push(de);
+  if (!item || item.de !== de || item.limit !== limit) {
+    invalidRead.push(1);
+    throw new Error("INVALID_SAMPLE_READ");
+  }
+  return item.rows;
+}
+function noFilter() { return ""; }
+function unchanged(value) { return value; }
+var fixture = {param:noFilter, date:unchanged, timestamp:unchanged, read:useSample};
+function loadHertzReport(adapter, config, page, authorised) {
+  /* Shared reader / lookups */
+  // Helpers inside loadHertzReport. Only the SFMC adapter or a local fixture may supply rows.
+  function fail(code) {
+    throw new Error(code);
+  }
+  if (!authorised) {
+    fail('ACCESS_REQUIRED');
+  }
+  if (page !== VIEW) fail('INVALID_VIEW');
+
+  // Only the local test adapter implements issue(). The report never carries internal errors.
+  function note(section, reason) {
+    if (typeof adapter.issue === 'function') adapter.issue(section, reason);
+  }
+
+  function choice(name, values, fallback) {
+    var value = String(adapter.param(name) || '').toUpperCase(),
+      i;
+    for (i = 0; i < values.length; i++) {
+      if (value === values[i]) {
+        return value;
+      }
+    }
+    return fallback;
+  }
+
+  function read(de, limit, order, filters) {
+    var result = adapter.read(de, limit, order, filters) || [];
+    if (result.length > limit) {
+      fail('ROW_BUDGET');
+    }
+    return result;
+  }
+
+  /* Shared reader / published-run */
+  // A partially built refresh may coexist with the last published run.
+  // Validate the definition of the latest READY run before looking up its periods.
+  var latest = read(config.de.run, 1, 'CompletedAt DESC, RunID DESC', [['DashboardKey', config.dashboard], ['Status', 'READY']]);
+  if (latest.length !== 1) {
+    fail('NO_READY_RUN');
+  }
+
+  var run = latest[0];
+  if (String(run.DefinitionVersion) !== config.definition) {
+    fail('DEFINITION_MISMATCH');
+  }
+
+  var runID = String(run.RunID);
+  var area = config.area;
+  var periods = read(config.de.period, 4, 'PeriodStart DESC, PeriodKey ASC', [['RunID', runID], ['Area', area]]);
+  if (periods.length !== 3) {
+    fail('PERIODS_UNAVAILABLE');
+  }
+
+  /* Shared reader / report-period */
+  // Read the requested window. Scope every prepared read by this run, period and filter key.
+  function one(de, order, filters) {
+    var rows = read(de, 2, order, filters);
+    if (rows.length !== 1) {
+      fail('DATA_UNAVAILABLE');
+    }
+    return rows[0];
+  }
+
+  function count(value) {
+    if (value === null || value === undefined || String(value) === '') {
+      return null;
+    }
+    var n = Number(value);
+    if (!isFinite(n) || n < 0 || n > 9007199254740991 || Math.floor(n) !== n) {
+      fail('INVALID_COUNT');
+    }
+    return n;
+  }
+
+  function requiredCount(value) {
+    var n = count(value);
+    if (n === null) {
+      fail('DATA_UNAVAILABLE');
+    }
+    return n;
+  }
+
+  function date(value) {
+    return value === null || value === undefined || String(value) === '' ? null : adapter.date(value);
+  }
+
+  function transform(rows, fn) {
+    var result = [],
+      i;
+    for (i = 0; i < rows.length; i++) {
+      result.push(fn(rows[i]));
+    }
+    return result;
+  }
+
+  var selectedType = choice('period', ['MONTH', 'QUARTER', 'YTD'], 'MONTH'),
+    selected = null,
+    seen = {},
+    periodOptions = [],
+    i;
+  for (i = 0; i < periods.length; i++) {
+    var row = periods[i],
+      type = String(row.PeriodType);
+    if (type !== 'MONTH' && type !== 'QUARTER' && type !== 'YTD' || seen[type]) {
+      fail('INVALID_PERIODS');
+    }
+    seen[type] = true;
+    periodOptions.push({
+      PeriodKey: String(row.PeriodKey),
+      PeriodType: type,
+      PeriodStart: date(row.PeriodStart),
+      DataThrough: date(row.DataThrough)
+    });
+    if (type === selectedType) {
+      selected = row;
+    }
+  }
+  if (!selected || String(selected.CoverageStatus) !== 'COMPLETE') {
+    fail('PERIOD_UNAVAILABLE');
+  }
+
+  function periodRow(row) {
+    return {
+      PeriodKey: String(row.PeriodKey),
+      PeriodType: String(row.PeriodType),
+      PeriodStart: date(row.PeriodStart),
+      PeriodEndExclusive: date(row.PeriodEndExclusive),
+      DataThrough: date(row.DataThrough),
+      ClosingSnapshotDate: date(row.ClosingSnapshotDate)
+    };
+  }
+
+  var market = choice('market', config.markets, 'ALL'),
+    audience = choice('audience', ['ALL', 'MEMBER', 'NON_MEMBER'], 'ALL');
+  var stage = area === 'EMAIL_BAU' ? choice('stage', ['ALL', 'PNT', 'RM'], 'ALL') : 'ALL';
+  var tier = page === 'database' && audience !== 'NON_MEMBER' ? choice('tier', config.tiers, 'ALL') : 'ALL';
+  var payload = {
+    ok: true,
+    mode: 'live',
+    page: page,
+    run: {
+      RunID: runID,
+      CompletedAtISO: adapter.timestamp(run.CompletedAt)
+    },
+    periods: periodOptions,
+    period: periodRow(selected),
+    filters: {
+      period: selectedType,
+      market: market,
+      audience: audience,
+      stage: stage,
+      tier: tier
+    },
+    urls: config.urls,
+    pageSize: 25
+  };
+  var periodKey = String(selected.PeriodKey);
+
+  function scoped(scope, extra) {
+    return [['RunID', runID], ['PeriodKey', periodKey], ['ScopeKey', scope]].concat(extra || []);
+  }
+
+  /* Shared reader / pagination */
+  // Activity 060 and source pagination use 25 rows. Fetch one extra to detect overflow.
+
+  // Keep PageNumber, RowNumber and the browser's all-page export checks in step.
+  function pageNumber(total) {
+    var raw = String(adapter.param('page') || '1'),
+      n = /^[1-9][0-9]{0,6}$/.test(raw) ? Number(raw) : 1;
+    return Math.min(n, Math.max(1, Math.ceil(total / 25)));
+  }
+
+  function pageRows(de, scope, type, total) {
+    var n = pageNumber(total),
+      rows = [],
+      filters = [['PageNumber', n]];
+    if (type) {
+      filters.push(['RowType', type]);
+    }
+    if (total > 0) {
+      rows = read(de, 26, 'RowNumber ASC', scoped(scope, filters));
+    }
+    var expected = Math.min(25, Math.max(0, total - (n - 1) * 25));
+    if (rows.length !== expected) {
+      fail('PAGE_UNAVAILABLE');
+    }
+    for (var j = 0; j < rows.length; j++) {
+      if (requiredCount(rows[j].RowNumber) !== (n - 1) * 25 + j + 1) {
+        fail('INVALID_PAGE');
+      }
+    }
+    payload.pagination = {
+      page: n,
+      pages: Math.max(1, Math.ceil(total / 25)),
+      total: total
+    };
+    return rows;
+  }
+
+  /* Shared reader / audience */
+  // Database and Audience Health both use the closing snapshot. Acquisition has a different area.
+  function audienceRow(row) {
+    return {
+      RowKey: String(row.RowKey),
+      MarketCode: String(row.MarketCode || ''),
+      MembershipTierCode: String(row.MembershipTierCode || ''),
+      SnapshotDate: date(row.SnapshotDate),
+      StoredCount: count(row.StoredCount),
+      MemberCount: count(row.MemberCount),
+      NonMemberCount: count(row.NonMemberCount),
+      MarketableCount: count(row.MarketableCount)
+    };
+  }
+  // Acquisition requires the matching audience snapshot from the same period.
+  var ap = page === 'database' ? selected : one(config.de.period, 'PeriodKey ASC', [['RunID', runID], ['Area', 'AUDIENCE'], ['PeriodKey', periodKey]]);
+  if (String(ap.CoverageStatus) !== 'COMPLETE') {
+    fail('AUDIENCE_UNAVAILABLE');
+  }
+  payload.audiencePeriod = periodRow(ap);
+  var audienceScope = 'M=' + market + '|A=' + audience + '|T=' + tier;
+  payload.audienceTotal = audienceRow(one(config.de.audience, 'RowKey ASC', scoped(audienceScope, [['RowKey', 'TOTAL']])));
+
+  /* Audience health / prepared data */
+  // Gross additions to the stored database. Opt-in status is a separate measure.
+  var acquisitionScope = 'M=' + market + '|A=' + audience;
+  var at = one(config.de.acquisition, 'RowKey ASC', scoped(acquisitionScope, [['RowKey', 'TOTAL']]));
+  payload.acquisitionTotal = {
+    SubscriberCount: count(at.SubscriberCount),
+    SourceCount: requiredCount(at.SourceCount)
+  };
+  payload.sources = transform(pageRows(config.de.acquisition, acquisitionScope, 'SOURCE', payload.acquisitionTotal.SourceCount), function (r) {
+    return {
+      SourceSystem: String(r.SourceSystem || ''),
+      SourceCode: String(r.SourceCode || ''),
+      SubscriberCount: count(r.SubscriberCount)
+    };
+  });
+
+  return payload;
+}
+try {
+  var data = loadHertzReport(fixture, settings, VIEW, true);
+  if (invalidRead.length || trace.length !== steps.length) return "CHECK | audience-health | sample reads " + trace.length + " of " + steps.length;
+  if (data.ok && data.sources.length === 2 && data.acquisitionTotal.SubscriberCount === 4) return "PASS | audience-health";
+  return "CHECK | audience-health | figures";
+} catch (readerError) {
+  return "CHECK | audience-health | reader after " + trace.length + " of " + steps.length + " sample reads";
+}
+}
+try {
+  Platform.Response.Write(hertzReader4());
+} catch (setupError4) {
+  Platform.Response.Write("CHECK | audience-health | setup or output");
+}
+</script></pre>
+<pre><script runat="server">
+function hertzReader5() {
+var VIEW = "engagement";
+var settings = {
+  "dashboard": "HERTZ_EMEA",
+  "definition": "ui_v2",
+  "area": "AUDIENCE",
+  "de": {
+    "run": "RPT_UI_Run",
+    "period": "RPT_UI_Period",
+    "engagement": "RPT_UI_EngagementPeriod"
+  },
+  "markets": [
+    "ALL",
+    "BE",
+    "CZ",
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IT",
+    "LU",
+    "NL",
+    "NO",
+    "SE",
+    "SK"
+  ],
+  "tiers": [
+    "ALL",
+    "RG",
+    "FG",
+    "PC",
+    "PL",
+    "NM",
+    "UNKNOWN"
+  ],
+  "views": [
+    "overview",
+    "campaigns",
+    "database",
+    "audience-health",
+    "engagement"
+  ],
+  "urls": {},
+  "engagementMarkets": [
+    "ALL",
+    "BE",
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "IT",
+    "LU",
+    "NL",
+    "NO",
+    "SE"
+  ],
+  "engagementDefinition": "1.0"
+};
+function demoScope(m,a,d) {
+  var row = {
+    MarketCode:m, AudienceType:a, ScopeKey:"M="+m+"|A="+a, DefinitionVersion:"1.0",
+    RowType:d ? "DAY" : "TOTAL", RowKey:d ? "DAY:"+d : "TOTAL", SnapshotDate:d || "2026-12-12"
+  };
+  var factor = (m === "ALL" ? 10 : 1) * (a === "ALL" ? 2 : 1);
+  for (var n = 0; n < 32; n++) {
+    var k = n % 16;
+    row["S"+Math.floor(n / 16)+"M"+(k < 10 ? "0" : "")+k] = factor * (n+1);
+  }
+  return row;
+}
+function demoTotals() {
+  var rows = [];
+  var markets = ["ALL","BE","DE","ES","FR","GB","IT","LU","NL","NO","SE"];
+  for (var k = 0; k < markets.length; k++) {
+    rows.push(demoScope(markets[k],"ALL",""));
+    rows.push(demoScope(markets[k],"MEMBER",""));
+    rows.push(demoScope(markets[k],"NON_MEMBER",""));
+  }
+  return rows;
+}
+var steps = [
+{de:"RPT_UI_Run",limit:1,rows:[
+{"RunID":"DEMO","CompletedAt":"2026-12-12 03:00:00","DefinitionVersion":"ui_v2"}
+]},
+{de:"RPT_UI_Period",limit:4,rows:[
+{"PeriodKey":"MONTH2026","PeriodType":"MONTH","CoverageStatus":"COMPLETE","PeriodStart":"2026-12-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"QUARTER2026","PeriodType":"QUARTER","CoverageStatus":"COMPLETE","PeriodStart":"2026-10-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"},
+{"PeriodKey":"YTD2026","PeriodType":"YTD","CoverageStatus":"COMPLETE","PeriodStart":"2026-01-01","DataThrough":"2026-12-11","PeriodEndExclusive":"2026-12-12","ClosingSnapshotDate":"2026-12-12"}
+]},
+{de:"RPT_UI_EngagementPeriod",limit:34,rows:demoTotals()},
+{de:"RPT_UI_EngagementPeriod",limit:368,rows:[demoScope("ALL","ALL","2026-12-01"),demoScope("ALL","ALL","2026-12-12")]}
+];
+var trace = [];
+var invalidRead = [];
+function useSample(de, limit) {
+  var item = steps[trace.length];
+  trace.push(de);
+  if (!item || item.de !== de || item.limit !== limit) {
+    invalidRead.push(1);
+    throw new Error("INVALID_SAMPLE_READ");
+  }
+  return item.rows;
+}
+function noFilter() { return ""; }
+function unchanged(value) { return value; }
+var fixture = {param:noFilter, date:unchanged, timestamp:unchanged, read:useSample};
+function loadHertzReport(adapter, config, page, authorised) {
+  /* Shared reader / lookups */
+  // Helpers inside loadHertzReport. Only the SFMC adapter or a local fixture may supply rows.
+  function fail(code) {
+    throw new Error(code);
+  }
+  if (!authorised) {
+    fail('ACCESS_REQUIRED');
+  }
+  if (page !== VIEW) fail('INVALID_VIEW');
+
+  // Only the local test adapter implements issue(). The report never carries internal errors.
+  function note(section, reason) {
+    if (typeof adapter.issue === 'function') adapter.issue(section, reason);
+  }
+
+  function choice(name, values, fallback) {
+    var value = String(adapter.param(name) || '').toUpperCase(),
+      i;
+    for (i = 0; i < values.length; i++) {
+      if (value === values[i]) {
+        return value;
+      }
+    }
+    return fallback;
+  }
+
+  function read(de, limit, order, filters) {
+    var result = adapter.read(de, limit, order, filters) || [];
+    if (result.length > limit) {
+      fail('ROW_BUDGET');
+    }
+    return result;
+  }
+
+  /* Shared reader / published-run */
+  // A partially built refresh may coexist with the last published run.
+  // Validate the definition of the latest READY run before looking up its periods.
+  var latest = read(config.de.run, 1, 'CompletedAt DESC, RunID DESC', [['DashboardKey', config.dashboard], ['Status', 'READY']]);
+  if (latest.length !== 1) {
+    fail('NO_READY_RUN');
+  }
+
+  var run = latest[0];
+  if (String(run.DefinitionVersion) !== config.definition) {
+    fail('DEFINITION_MISMATCH');
+  }
+
+  var runID = String(run.RunID);
+  var area = config.area;
+  var periods = read(config.de.period, 4, 'PeriodStart DESC, PeriodKey ASC', [['RunID', runID], ['Area', area]]);
+  if (periods.length !== 3) {
+    fail('PERIODS_UNAVAILABLE');
+  }
+
+  /* Engagement / prepared data */
+  function readEngagement() {
+    // Activity 115 publishes 32 disjoint counts per scope. All ten markets and the aggregate
+    // must reconcile for ALL, MEMBER and NON_MEMBER before we offer a breakdown.
+    function date(value) {
+      if (value === null || value === undefined || String(value) === '') {
+        fail('INVALID_DATE');
+      }
+      var d = String(adapter.date(value));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+        fail('INVALID_DATE');
+      }
+      return d;
+    }
+
+    function count(value) {
+      if (value === null || value === undefined || String(value) === '') {
+        fail('INVALID_COUNT');
+      }
+      var n = Number(value);
+      if (!isFinite(n) || n < 0 || n > 9007199254740991 || Math.floor(n) !== n) {
+        fail('INVALID_COUNT');
+      }
+      return n;
+    }
+
+    var types = ['MONTH', 'QUARTER', 'YTD'],
+      audiences = ['ALL', 'MEMBER', 'NON_MEMBER'];
+    var periodType = choice('period', types, 'MONTH'),
+      market = choice('market', config.markets, 'ALL'),
+      audience = choice('audience', audiences, 'ALL');
+    var selected = null,
+      options = [],
+      seen = {},
+      i,
+      j;
+    for (i = 0; i < periods.length; i++) {
+      var p = periods[i],
+        type = String(p.PeriodType);
+      if (type !== 'MONTH' && type !== 'QUARTER' && type !== 'YTD' || seen[type]) {
+        fail('INVALID_PERIODS');
+      }
+      seen[type] = true;
+      var period = {
+        PeriodKey: String(p.PeriodKey),
+        PeriodType: type,
+        PeriodStart: date(p.PeriodStart),
+        DataThrough: date(p.DataThrough),
+        ClosingSnapshotDate: date(p.ClosingSnapshotDate)
+      };
+      options.push(period);
+      if (type === periodType) {
+        if (String(p.CoverageStatus) !== 'COMPLETE') {
+          fail('PERIOD_UNAVAILABLE');
+        }
+        selected = period;
+      }
+    }
+    if (!selected) {
+      fail('PERIOD_UNAVAILABLE');
+    }
+
+    var payload = {
+      ok: true,
+      mode: 'live',
+      page: page,
+      run: {
+        RunID: runID,
+        CompletedAtISO: adapter.timestamp(run.CompletedAt)
+      },
+      periods: options,
+      period: selected,
+      filters: {
+        period: periodType,
+        market: market,
+        audience: audience
+      },
+      urls: config.urls,
+      totals: [],
+      trend: [],
+      selected: null,
+      coverageMarkets: config.engagementMarkets
+    };
+    var base = [['RunID', runID], ['PeriodKey', selected.PeriodKey]];
+    var expected = {},
+      scopeCount = config.engagementMarkets.length * audiences.length;
+    for (i = 0; i < config.engagementMarkets.length; i++) {
+      for (j = 0; j < audiences.length; j++) {
+        expected['M=' + config.engagementMarkets[i] + '|A=' + audiences[j]] = true;
+      }
+    }
+
+    function engagementRow(r, isTotal) {
+      var m = String(r.MarketCode),
+        a = String(r.AudienceType),
+        scope = 'M=' + m + '|A=' + a;
+      if (!expected[scope] || String(r.ScopeKey) !== scope || String(r.DefinitionVersion) !== config.engagementDefinition) {
+        fail('INVALID_SCOPE');
+      }
+      var key = String(r.RowKey),
+        rowType = String(r.RowType),
+        d;
+      if (isTotal) {
+        if (key !== 'TOTAL' || rowType !== 'TOTAL') {
+          fail('INVALID_TOTAL');
+        }
+        d = date(r.SnapshotDate);
+      } else {
+        if (rowType !== 'DAY' || !/^DAY:\d{4}-\d{2}-\d{2}$/.test(key)) {
+          fail('INVALID_DAY');
+        }
+        /* Activity 115 makes the date part of RowKey. Avoid an AMPscript date conversion for every day. */
+        d = key.substring(4);
+      }
+      if (d < selected.PeriodStart || d > selected.ClosingSnapshotDate) {
+        fail('INVALID_DATE');
+      }
+      var bins = [],
+        s,
+        mask,
+        field;
+      for (s = 0; s < 2; s++) {
+        for (mask = 0; mask < 16; mask++) {
+          field = 'S' + s + 'M' + (mask < 10 ? '0' : '') + mask;
+          bins.push(count(r[field]));
+        }
+      }
+      return {
+        scope: scope,
+        market: m,
+        audience: a,
+        date: d,
+        bins: bins
+      };
+    }
+
+    var totals = read(config.de.engagement, scopeCount + 1, 'ScopeKey ASC', base.concat([['RowType', 'TOTAL'], ['RowKey', 'TOTAL']]));
+    if (totals.length === 0) {
+      payload.emptyReason = 'NO_SNAPSHOT';
+      return payload;
+    }
+    /* A partial publication must not be displayed as a complete EMEA population. */
+    if (totals.length !== scopeCount) {
+      fail('INCOMPLETE_ENGAGEMENT');
+    }
+
+    var byScope = {},
+      latestDate = null,
+      requestedScope = 'M=' + market + '|A=' + audience;
+    for (i = 0; i < totals.length; i++) {
+      var total = engagementRow(totals[i], true);
+      if (byScope[total.scope] || latestDate !== null && total.date !== latestDate) {
+        fail('INVALID_TOTAL');
+      }
+      byScope[total.scope] = total;
+      latestDate = total.date;
+      payload.totals.push(total);
+    }
+    /* Validate the prepared scope rollups, without reading subscriber data. */
+    for (i = 0; i < config.engagementMarkets.length; i++) {
+      var marketScope = 'M=' + config.engagementMarkets[i] + '|A=';
+      for (j = 0; j < 32; j++) {
+        if (byScope[marketScope + 'ALL'].bins[j] !== byScope[marketScope + 'MEMBER'].bins[j] + byScope[marketScope + 'NON_MEMBER'].bins[j]) {
+          fail('INVALID_ROLLUP');
+        }
+      }
+    }
+    for (i = 0; i < audiences.length; i++) {
+      for (j = 0; j < 32; j++) {
+        var sum = 0;
+        for (var m = 1; m < config.engagementMarkets.length; m++) {
+          sum += byScope['M=' + config.engagementMarkets[m] + '|A=' + audiences[i]].bins[j];
+        }
+        if (sum !== byScope['M=ALL|A=' + audiences[i]].bins[j]) {
+          fail('INVALID_ROLLUP');
+        }
+      }
+    }
+    if (!expected[requestedScope]) {
+      payload.emptyReason = 'MARKET_UNAVAILABLE';
+      return payload;
+    }
+    payload.selected = byScope[requestedScope];
+    /* Max 366 days, plus one overflow guard. The period cutoff may include 1 Jan of the next year. */
+    var days = read(config.de.engagement, 368, 'RowKey ASC', base.concat([['ScopeKey', requestedScope], ['RowType', 'DAY']]));
+    if (!days.length || days.length > 367) {
+      fail('INCOMPLETE_TREND');
+    }
+
+    var previousDate = '';
+    for (i = 0; i < days.length; i++) {
+      var day = engagementRow(days[i], false);
+      if (day.scope !== requestedScope || day.date <= previousDate) {
+        fail('INVALID_TREND');
+      }
+      previousDate = day.date;
+      payload.trend.push(day);
+    }
+
+    var last = payload.trend[payload.trend.length - 1];
+    if (last.date !== payload.selected.date) {
+      fail('INCOMPLETE_TREND');
+    }
+    for (j = 0; j < 32; j++) {
+      if (last.bins[j] !== payload.selected.bins[j]) {
+        fail('INVALID_TREND');
+      }
+    }
+    return payload;
+  }
+
+  var payload = readEngagement();
+
+  return payload;
+}
+try {
+  var data = loadHertzReport(fixture, settings, VIEW, true);
+  if (invalidRead.length || trace.length !== steps.length) return "CHECK | engagement | sample reads " + trace.length + " of " + steps.length;
+  if (data.ok && data.totals.length === 33 && data.selected.bins.length === 32 && data.trend.length === 2) return "PASS | engagement";
+  return "CHECK | engagement | figures";
+} catch (readerError) {
+  return "CHECK | engagement | reader after " + trace.length + " of " + steps.length + " sample reads";
+}
+}
+try {
+  Platform.Response.Write(hertzReader5());
+} catch (setupError5) {
+  Platform.Response.Write("CHECK | engagement | setup or output");
+}
+</script></pre>
+<p>Look for one PASS per test. Live lookups, access and the separate GA4 rankings feed are outside these checks.</p>
+</body></html>

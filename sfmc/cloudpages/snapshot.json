@@ -1,30 +1,32 @@
 {
-  "source": "Supplied SFMC exports from 2026-11-04 and the December Campaigns rollout.",
-  "normalisation": "Production gateway key replaced with REPLACE_WITH_PRIVATE_GATEWAY_KEY.",
+  "release": "2026.12.13-rc2",
+  "source": "Generated from sfmc/src. Publication is tracked separately.",
+  "normalisation": "Only the private gateway value is replaced.",
   "pages": [
     {
       "file": "reporting-dashboard-index.html",
       "view": "overview",
-      "sha256": "8e5d34a06c0c2c3441b107445695f36cb04632e872160fbe26af811d5c701870",
-      "source": "2026-11-04 SFMC source export"
+      "sha256": "fbc0f688f0032308715a86bf20501e79c70733c6ec02c08220407253a4078be4"
     },
     {
       "file": "reporting-dashboard-campaigns.html",
       "view": "campaigns",
-      "sha256": "a80388827af3843cb0437ceaf3c38b71d0c54abc9ef39ef7f842cce50d0efe93",
-      "source": "December Campaigns rankings and drill-down rollout"
+      "sha256": "48faa77883de0d7c66264e190c1ddacb81be7f4c162ec06c6b95398c1cfd4fb0"
     },
     {
       "file": "reporting-dashboard-database.html",
       "view": "database",
-      "sha256": "217b8a289fbf35b925bc60e5e44bb8e6a856cc483674e30ff0f54753792e927c",
-      "source": "2026-11-04 SFMC source export"
+      "sha256": "e23cd09790c93d040ac254964814ba5e5a331b7276ff820905a99635efc94762"
     },
     {
       "file": "reporting-dashboard-audience-health.html",
       "view": "audience-health",
-      "sha256": "68c63bc2259ab9999329c48ca18d2d1b18778d8c9aaf6c9b12a635fdb8274819",
-      "source": "2026-11-04 SFMC source export"
+      "sha256": "ac3c40522e10d64abea41f093aed218ce4fd26e87e7d399505bad5418901f2c7"
+    },
+    {
+      "file": "reporting-dashboard-engagement.html",
+      "view": "engagement",
+      "sha256": "c7a4e0912f5f47ef9384d990066cdf519838cd16eb5a28756ef8a0bfb372612c"
     }
   ]
 }

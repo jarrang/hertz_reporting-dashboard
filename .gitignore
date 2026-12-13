@@ -1,0 +1,8 @@
+# Keep exports and deployment copies outside the repository.
+Hertz-CloudPages-Backup-*/
+Hertz-CloudPages-Live-*/
+private-deploy/
+*.private.html
+.env
+.env.local
+.DS_Store

@@ -1,0 +1,31 @@
+%%[
+SET @hertzReportingAuthorised = 0
+]%%
+<script runat="server">
+{{ssjs}}
+</script>
+
+%%[ IF @hertzReportingAuthorised == 1 THEN ]%%
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Hertz | {{title}}</title>
+  <style>
+/* 06 / Shared and page styles */
+{{css}}
+  </style>
+  <script type="application/json" id="report-data">%%=v(@hertzReportJSON)=%%</script>
+</head>
+<body data-page="{{id}}">
+<!-- 07 / Navigation and report -->
+{{body}}
+<script>
+{{js}}
+</script>
+</body>
+</html>
+%%[ ELSE ]%%Access denied%%[ ENDIF ]%%

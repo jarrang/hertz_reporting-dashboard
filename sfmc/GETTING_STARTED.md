@@ -1,8 +1,10 @@
 # Getting started with Hertz reporting
 
-The dashboard gives the Hertz EMEA team four views of their email and audience reporting. **Overview** shows email performance and highlights. **Campaigns** shows individual sends and GA4 revenue rankings. **Database** shows the stored and marketable audience. **Audience Health** shows subscriber acquisition and its sources.
+The dashboard gives the Hertz EMEA team five views of their email and audience reporting. **Overview** shows email performance and highlights. **Campaigns** shows individual sends and GA4 revenue rankings. **Database** shows the stored and marketable audience. **Audience Health** shows subscriber acquisition and its sources. **Engagement** shows overlaps between email and rental signals for the covered marketable audience.
 
 SFMC prepares the data once a day. The CloudPages read those prepared results. Cloudflare Access controls who can open the dashboard and the Worker routes requests to the right page.
+
+For release checks, use the [release procedure](RELEASING.md). The reader for Engagement references activity 115. Confirm the live folder and activity order before recovery.
 
 ## How the daily refresh works
 
@@ -37,8 +39,8 @@ The folder paths below are relative to the relevant SFMC asset browser.
 | **Data Extensions / Jarrang / Reporting / Reporting Foundation** | Warehouse reporting data and `RPT_GA4_DailyCampaign`, the promoted GA4 data used for send-level metrics. **Staging** holds `RPT_GA4_DailyCampaign_STAGE` and `RPT_GA4_RunControl`, plus the two marketable stages. |
 | **Data Extensions / Jarrang / Reporting / Dashboard / Control** | `RPT_UI_Run` records build status and completion time. `RPT_UI_Period` stores the reporting windows. `RPT_Reporting_HealthLog` records monitor failures. |
 | **Data Extensions / Jarrang / Reporting / Dashboard / Working** | `RPT_UI_JobStage`, the prepared list of eligible email jobs used during the build. |
-| **Data Extensions / Jarrang / Reporting / Dashboard / Published** | `RPT_UI_EmailPeriod`, `RPT_UI_Campaign`, `RPT_UI_EmailInsight`, `RPT_UI_AudiencePeriod` and `RPT_UI_AcquisitionPeriod`. These feed the production views. This folder also holds the separate `RPT_GA4_CampaignRankings` store. |
-| **CloudPages / Jarrang / Reporting Dashboard** | Landing Pages **index**, **campaigns**, **database** and **audience-health**, plus JSON Code Resources **GA4 Ingest** and **GA4 Campaign Rankings**. The folder also contains **Diagnostics**, whose source has not been captured. See the [page map](README.md#pages-and-prepared-data). |
+| **Data Extensions / Jarrang / Reporting / Dashboard / Published** | `RPT_UI_EmailPeriod`, `RPT_UI_Campaign`, `RPT_UI_EmailInsight`, `RPT_UI_AudiencePeriod` and `RPT_UI_AcquisitionPeriod`. Engagement also reads `RPT_UI_EngagementPeriod`. Confirm its live folder. This folder also holds the separate `RPT_GA4_CampaignRankings` store. |
+| **CloudPages / Jarrang / Reporting Dashboard** | Landing Pages **index**, **campaigns**, **database**, **audience-health** and **engagement**, plus JSON Code Resources **GA4 Ingest** and **GA4 Campaign Rankings**. The folder also contains **Diagnostics**, whose source has not been captured. See the [page map](README.md#pages-and-prepared-data). |
 
 See the [schema register](schemas/README.md) for captured field settings and restore gaps.
 
@@ -54,4 +56,4 @@ The Google project is **Hertz GA4 Reporting - MVP**. Its **Triggers** and **Exec
 | The monitor emailed an error | Open `RPT_Reporting_HealthLog` in **Dashboard / Control** and read the latest **Details**. The run ID, when present, links the issue to the dashboard build in `RPT_UI_Run`. |
 | The dashboard cannot be opened or sign-in fails | Check Cloudflare Access and the Worker routes. The SFMC monitor checks prepared data and does not test browser access. Use the [gateway notes](README.md#gateway-and-credentials) when checking the origin configuration. |
 
-For changes, start with the [production source guide](README.md). It explains which files are current, which are dated references and which live settings still need to be captured. The [static preview](../docs/index.html) uses sample figures.
+For changes, start with the [CloudPage guide](CLOUDPAGES.md). It explains which files are current, which are dated references and which live settings still need to be captured. The [static preview](../docs/index.html) uses sample figures.

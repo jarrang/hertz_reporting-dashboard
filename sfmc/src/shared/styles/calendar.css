@@ -1,0 +1,39 @@
+.chart-gap-note {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 0 24px 14px;
+  color: var(--muted);
+}
+
+.trend-single {
+  min-height: 166px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.trend-single strong {
+  color: var(--ink);
+  font-size: 28px;
+  letter-spacing: -.7px;
+}
+
+.chart {
+  padding-bottom: 10px;
+}
+
+@media(max-width:490px) {
+  .panel-heading:has(#chart-metric) {
+    flex-wrap: wrap;
+  }
+
+  .chart-gap-note {
+    padding: 0 18px 12px;
+  }
+
+}

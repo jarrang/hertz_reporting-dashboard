@@ -2,7 +2,7 @@
 
 Source for the SFMC reporting dashboard, its GA4 refresh and the earlier static preview.
 
-The four production CloudPages and live activities **060, 065 and 120** were reconciled with Rob's SFMC source on **4 November 2026**. The December update adds Campaigns rankings and drill-down, GA4 ranking sources and the reporting monitor. Private values are represented by placeholders. Some remaining automation, Foundation and gateway components are still October references. See [current restore gaps](sfmc/README.md#december-source-updates).
+The five reporting views are assembled locally from [editable source](sfmc/src/). The five pages in `2026.12.13-rc2` were reported published on 13 December. See the [release record](sfmc/RELEASE.md) for the remaining checks and the [release procedure](sfmc/RELEASING.md) for future updates.
 
 ## Where to start
 
@@ -10,7 +10,7 @@ Start with [Getting started with Hertz reporting](sfmc/GETTING_STARTED.md) for t
 
 | Location | Contents | Status |
 |---|---|---|
-| [`sfmc/cloudpages/`](sfmc/cloudpages/) | Overview, Campaigns, Database and Audience Health | December Campaigns and three November exports, with placeholders |
+| [`sfmc/cloudpages/`](sfmc/cloudpages/) | Overview, Campaigns, Database, Audience Health and Engagement | Standalone RC2 pages with a gateway placeholder |
 | [`sfmc/ga4/`](sfmc/ga4/) | Apps Script reader, controller, decimal helper and ingestion receiver | GA4 ingest and rankings source, including the December reader and backfill |
 | [`sfmc/automation/`](sfmc/automation/) | GA4 promotion, campaign pages, email insights and publication | Current copies of 005, 010, 020, 060, 065, 120 and 130 |
 | [`sfmc/foundation/`](sfmc/foundation/) | Daily Warehouse Refresh SQL and activity register | 19 supplied activities across 11 steps |
@@ -23,13 +23,11 @@ Read [`sfmc/README.md`](sfmc/README.md) for the page/data mapping and deployment
 
 ## Maintaining the source
 
-1. Export the complete CloudPage after an approved live change.
-2. Replace its private gateway key with `REPLACE_WITH_PRIVATE_GATEWAY_KEY` before committing it under `sfmc/cloudpages/`.
-3. Update its SHA-256 in `sfmc/cloudpages/snapshot.json` and record material changes in the source guide.
-4. Run `node scripts/check-sources.mjs` before opening a pull request.
-
-Make deployment copies outside tracked source, for example under `.private/`, and restore credentials there. Nothing here automatically publishes to SFMC or Cloudflare. Do not overwrite live GA4 activities with historical files.
+1. Compare fresh exports using the [release guide](sfmc/RELEASING.md). Keep originals and deployment values outside Git.
+2. Use the [source map](sfmc/CLOUDPAGES.md) to edit the relevant file under `sfmc/src/`. Rebuild with `node scripts/build-pages.mjs` and refresh the sample check with `node scripts/make-preview-check.mjs`.
+3. Run `node scripts/check-sources.mjs` to check the repository and five views. Review the generated diff.
+4. Apply private configuration in an untracked copy only. Confirm approval and the rollback version before publishing through SFMC. Nothing in the build contacts SFMC.
 
 ## Static preview
 
-Open `docs/index.html` locally, or use GitHub Pages with `main` and `/docs`. Its shared CSS and JavaScript remain under `docs/assets/`. The preview includes an Automations concept page that is not among the four supplied production CloudPages. Its sample provider, simulated delays and figures must not be used in production.
+Open `docs/index.html` locally, or use GitHub Pages with `main` and `/docs`. Its shared CSS and JavaScript remain under `docs/assets/`. The preview includes an Automations concept page that is outside the five reporting views. Its sample provider, simulated delays and figures must not be used in production.

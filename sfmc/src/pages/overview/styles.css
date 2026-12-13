@@ -1,0 +1,93 @@
+/* GA4 campaign-detail panel. */
+.campaign-ga4 {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 18px;
+}
+
+.dialog-body .campaign-ga4 h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+.ga4-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px;
+}
+
+.ga4-tile {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.ga4-tile span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.ga4-tile strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dialog-body .ga4-message {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  background: var(--paper);
+}
+
+.ga4-coverage-label {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border: 1px solid #eddc99;
+  border-radius: 4px;
+  background: #fff9df;
+  color: #594400;
+  font-size: 11px;
+  line-height: 1.45;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.ga4-coverage-note {
+  margin: 0;
+  padding: 12px 18px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.dialog-body .ga4-message.ga4-coverage {
+  border-color: #eddc99;
+  border-left: 4px solid var(--gold);
+  background: #fff9df;
+  color: var(--ink);
+}
+
+@media(max-width:750px) {
+  .ga4-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+}
+
+@media(max-width:440px) {
+  .ga4-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
