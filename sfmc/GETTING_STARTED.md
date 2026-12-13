@@ -40,7 +40,7 @@ The folder paths below are relative to the relevant SFMC asset browser.
 | **Data Extensions / Jarrang / Reporting / Dashboard / Control** | `RPT_UI_Run` records build status and completion time. `RPT_UI_Period` stores the reporting windows. `RPT_Reporting_HealthLog` records monitor failures. |
 | **Data Extensions / Jarrang / Reporting / Dashboard / Working** | `RPT_UI_JobStage`, the prepared list of eligible email jobs used during the build. |
 | **Data Extensions / Jarrang / Reporting / Dashboard / Published** | `RPT_UI_EmailPeriod`, `RPT_UI_Campaign`, `RPT_UI_EmailInsight`, `RPT_UI_AudiencePeriod` and `RPT_UI_AcquisitionPeriod`. Engagement also reads `RPT_UI_EngagementPeriod`. Confirm its live folder. This folder also holds the separate `RPT_GA4_CampaignRankings` store. |
-| **CloudPages / Jarrang / Reporting Dashboard** | Landing Pages **index**, **campaigns**, **database**, **audience-health** and **engagement**, plus JSON Code Resources **GA4 Ingest** and **GA4 Campaign Rankings**. The folder also contains **Diagnostics**, whose source has not been captured. See the [page map](README.md#pages-and-prepared-data). |
+| **CloudPages / Jarrang / Reporting Dashboard** | Landing Pages **index**, **campaigns**, **database**, **audience-health** and **engagement**, plus JSON Code Resources **GA4 Ingest** and **GA4 Campaign Rankings**. Keep **Diagnostics** unpublished. The [v2 reader check](../checks/Hertz-Reader-Checks.txt) runs on sample rows and covers all five readers. See the [page map](README.md#pages-and-prepared-data). |
 
 See the [schema register](schemas/README.md) for captured field settings and restore gaps.
 
@@ -56,4 +56,4 @@ The Google project is **Hertz GA4 Reporting - MVP**. Its **Triggers** and **Exec
 | The monitor emailed an error | Open `RPT_Reporting_HealthLog` in **Dashboard / Control** and read the latest **Details**. The run ID, when present, links the issue to the dashboard build in `RPT_UI_Run`. |
 | The dashboard cannot be opened or sign-in fails | Check Cloudflare Access and the Worker routes. The SFMC monitor checks prepared data and does not test browser access. Use the [gateway notes](README.md#gateway-and-credentials) when checking the origin configuration. |
 
-For changes, start with the [CloudPage guide](CLOUDPAGES.md). It explains which files are current, which are dated references and which live settings still need to be captured. The [static preview](../docs/index.html) uses sample figures.
+For changes, start with the [CloudPage guide](CLOUDPAGES.md). It maps each view to the editable files and shared code. The [static preview](../docs/index.html) uses sample figures.

@@ -45,7 +45,7 @@ The December backup recorded the following activity order. The Engagement reader
 
 `005 → 010 → 020 → 030 → 040 → 050 → 060 → 065 → 070 → 080 → 090 → 100 → 110 → 120 → 130`
 
-`automation/` contains reconciled copies of steps 005, 010, 020, 060, 065, 120 and 130. The [activity register](automation/README.md) lists their targets, actions and known external keys. The other eight steps are represented by dated October copies under `reference/2026-10-08/automation/` and remain to be compared with live source.
+`automation/` contains reconciled copies of steps 005, 010, 020, 060, 065, 120 and 130. The [activity register](automation/README.md) lists their targets, actions and known external keys. The other eight recorded steps have dated October copies. The archived 030 predates the test-folder exclusion. See the [activity register](automation/README.md#captured-sequence) for restore gaps.
 
 Use the current `automation/` copies of 060, 065 and 120. The archived variants predate the GA4 contract. Current 060 aggregates GA4 by case-insensitive campaign name and selected period, withholding metrics for names shared by multiple eligible jobs. Its coverage status counts distinct GA4 dates across the period, not dates with traffic for each campaign. Current 065 adds five revenue slots per scope; current 120 validates those slots before publishing, matching the live Overview reader. The supplied 060's introductory September-only coverage note is historical commentary and is preserved verbatim; it does not describe current ingestion coverage.
 

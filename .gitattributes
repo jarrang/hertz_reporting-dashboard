@@ -1,0 +1,6 @@
+# Preserve byte-for-byte rebuilds and snapshot comparisons across platforms.
+sfmc/src/** text eol=lf
+sfmc/cloudpages/** text eol=lf
+checks/Hertz-Reader-Checks.txt text eol=lf
+scripts/*.mjs text eol=lf
+tests/*.mjs text eol=lf

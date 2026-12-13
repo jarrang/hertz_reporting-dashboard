@@ -1,4 +1,6 @@
-# Repository reconciliation - 4 November 2026
+# Historical review | 4 November 2026
+
+> This review covers the four pages available in November. The [current source map](CLOUDPAGES.md) covers all five views. Use the [release procedure](RELEASING.md) for changes and the [schema register](schemas/README.md) for later data extension captures.
 
 The GitHub main-branch README, preview HTML/CSS/JavaScript and empty `sfmc/README.md` match the supplied repository ZIP. They contain the original sample-data concept, not the deployed SFMC implementation. The additional October package supplies the missing production references.
 

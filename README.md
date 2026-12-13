@@ -1,33 +1,49 @@
 # Hertz EMEA reporting dashboard
 
-Source for the SFMC reporting dashboard, its GA4 refresh and the earlier static preview.
+The dashboard has five SFMC CloudPages. Each page reads prepared reporting data and runs independently. **Edit the files in [sfmc/src](sfmc/src/)** and build the standalone HTML locally. SFMC publication is a separate step.
 
-The five reporting views are assembled locally from [editable source](sfmc/src/). The five pages in `2026.12.13-rc2` were reported published on 13 December. See the [release record](sfmc/RELEASE.md) for the remaining checks and the [release procedure](sfmc/RELEASING.md) for future updates.
+## Start here
 
-## Where to start
+| Task | Guide |
+| --- | --- |
+| Trace a figure or investigate a failed refresh | [Daily schedule, SFMC folders and troubleshooting](sfmc/GETTING_STARTED.md) |
+| Change a card, filter, chart, reader or CSV | [CloudPage source map](sfmc/CLOUDPAGES.md) |
+| Test, publish or restore a page | [Release procedure](sfmc/RELEASING.md) |
+| Check the status of the 13 December build | [RC2 release record](sfmc/RELEASE.md) |
+| Find the data extensions for a view | [Pages and prepared data](sfmc/README.md#pages-and-prepared-data) |
 
-Start with [Getting started with Hertz reporting](sfmc/GETTING_STARTED.md) for the daily workflow, SFMC folder map and first troubleshooting checks.
+## Run the local checks
 
-| Location | Contents | Status |
-|---|---|---|
-| [`sfmc/cloudpages/`](sfmc/cloudpages/) | Overview, Campaigns, Database, Audience Health and Engagement | Standalone RC2 pages with a gateway placeholder |
-| [`sfmc/ga4/`](sfmc/ga4/) | Apps Script reader, controller, decimal helper and ingestion receiver | GA4 ingest and rankings source, including the December reader and backfill |
-| [`sfmc/automation/`](sfmc/automation/) | GA4 promotion, campaign pages, email insights and publication | Current copies of 005, 010, 020, 060, 065, 120 and 130 |
-| [`sfmc/foundation/`](sfmc/foundation/) | Daily Warehouse Refresh SQL and activity register | 19 supplied activities across 11 steps |
-| [`sfmc/schemas/`](sfmc/schemas/) | Data Extension properties and field definitions | December captures with gaps marked |
-| [`sfmc/monitoring/`](sfmc/monitoring/) | Reporting Health Monitor and error log schema | Daily schedule confirmed. Notification delivery to verify. |
-| [`sfmc/reference/2026-10-08/`](sfmc/reference/2026-10-08/) | Earlier automation, Foundation SQL, gateway Worker and detailed reference | Dated reference; contains superseded GA4-related steps |
-| [`docs/`](docs/) | Five-page static concept with generated sample figures | Earlier preview; does not represent the current live dashboard |
+Use Node.js 22 or later at the repository root. No package installation or credentials are required.
 
-Read [`sfmc/README.md`](sfmc/README.md) for the page/data mapping and deployment notes, and [`sfmc/REVIEW.md`](sfmc/REVIEW.md) for comparison findings and remaining source gaps.
+```sh
+node scripts/check-sources.mjs
+node tests/release-exports.mjs
+```
 
-## Maintaining the source
+After editing [shared code](sfmc/src/shared/) or [an individual view](sfmc/src/pages/), run the build and review the changes.
 
-1. Compare fresh exports using the [release guide](sfmc/RELEASING.md). Keep originals and deployment values outside Git.
-2. Use the [source map](sfmc/CLOUDPAGES.md) to edit the relevant file under `sfmc/src/`. Rebuild with `node scripts/build-pages.mjs` and refresh the sample check with `node scripts/make-preview-check.mjs`.
-3. Run `node scripts/check-sources.mjs` to check the repository and five views. Review the generated diff.
-4. Apply private configuration in an untracked copy only. Confirm approval and the rollback version before publishing through SFMC. Nothing in the build contacts SFMC.
+```sh
+node scripts/build-pages.mjs
+node scripts/make-preview-check.mjs
+node scripts/check-sources.mjs
+git status --short
+```
 
-## Static preview
+The build writes the [five HTML files and manifest](sfmc/cloudpages/). The [sample reader check](checks/Hertz-Reader-Checks.txt) is for an unpublished SFMC Preview. Local tests use sample data. See the [release procedure](sfmc/RELEASING.md) for live checks.
 
-Open `docs/index.html` locally, or use GitHub Pages with `main` and `/docs`. Its shared CSS and JavaScript remain under `docs/assets/`. The preview includes an Automations concept page that is outside the five reporting views. Its sample provider, simulated delays and figures must not be used in production.
+**Keep editor exports, private deployment copies, credentials and client data outside Git.** The generated pages contain a placeholder for the gateway key.
+
+## Reporting dependencies
+
+| Location | Contents |
+| --- | --- |
+| [Warehouse](sfmc/foundation/) | SQL and activity order for the Daily Warehouse Refresh |
+| [Dashboard automation](sfmc/automation/) | Captured activities, targets and gaps in the refresh sequence |
+| [GA4](sfmc/ga4/) | Apps Script, ingestion, rankings and the two SFMC receivers |
+| [Data extension schemas](sfmc/schemas/) | Field definitions and settings that still need verification |
+| [Monitoring](sfmc/monitoring/) | Reporting Health Monitor and error log. Check Engagement separately. |
+
+## Historical material
+
+The [static preview](docs/) uses sample figures and an earlier page structure. The [October reference](sfmc/reference/2026-10-08/) and [November review](sfmc/REVIEW.md) describe earlier versions. Check the [current source notes](sfmc/README.md) before restoring any activity.
